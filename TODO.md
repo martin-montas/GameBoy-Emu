@@ -3,6 +3,7 @@
 
 ### fix immediately
 - finish the joypad
+- finish DMA
 - **ALSO**: check this out:
 https://github.com/dtabacaru/SADGE/blob/main/Sadge.Core/LcdController.cpp
 ---

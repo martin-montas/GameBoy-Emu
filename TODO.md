@@ -1,12 +1,20 @@
-### Project TODOs
+# Project TODOs
 ---
+- make `dma` be handled inside bus objects. doing this you could prevent cpu to only access HRAM
+- keep investigating about `DMA`
+
 
 ### fix immediately
+---
 - finish the joypad
 - finish DMA
 - **ALSO**: check this out:
 https://github.com/dtabacaru/SADGE/blob/main/Sadge.Core/LcdController.cpp
+
 ---
+
+
+
 
 
 ### Milestones:

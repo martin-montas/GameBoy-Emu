@@ -10,8 +10,6 @@
 
 void GameBoy::run() {
     _sdl->init();
-    // TODO: write the controllers for the joypad with sdl
-
     // while (SDL_PollEvent(&_sdl->event) && _sdl->display_running) {
     while (_sdl->display_running) {
         while (SDL_PollEvent(&_sdl->event)) {

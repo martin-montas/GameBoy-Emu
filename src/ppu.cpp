@@ -348,6 +348,8 @@ bool Ppu::frame_ready() const {
     return can_render;
 }
 
+void dma_read() {}
+
 void Ppu::dot_cycle(int t_cycle) {
     _LCDC = _bus->read8(LCDC_ADDR);
     if ((_LCDC & FLAG_LCD_ENABLE) == 0) {

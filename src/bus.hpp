@@ -86,6 +86,25 @@ class Bus : public SystemBus {
         _ppu = ppu;
     }
 
+    /*
+     * @brief: DMA transfer function. it reads  from the memory address
+     * specified by the
+     */
+    // TODO: to the following functions
+
+    // How That Works Step by Step
+    // CPU writes XX to FF46: The CPU stores a single byte XX into the DMA register ($FF46).
+    // DMA latches the source page ($XX00): The DMA controller takes XX as the high byte of the
+    // source address, giving a 160-byte source block from $XX00 through $XX9F (for example, writing
+    // $C0 copies $C000–$C09F). DMA copies bytes into OAM ($FE00–$FE9F): Over the next 160 M-cycles
+    // (640 T-cycles), the DMA engine reads one byte per M-cycle from $XX00 + i and writes it to
+    // $FE00 + i (for i from 0 to 159).
+    //
+    //
+    // this is a summary of DMA thanks to gemini
+    uint8_t dma_read();
+    void    dma_write(uint8_t DMA_reg);
+
     /* @brief: methods made for memory operations:
      * read8, write8, read16, and write16.
      * @param[in]: address to be written/read/

@@ -108,7 +108,43 @@ uint8_t Bus::read8(uint16_t addr) {
     return 0xFF;
 }
 
-void Bus::write8(uint16_t addr, uint8_t value) {
+// void Memory::write(uint8_t data, uint16_t addr) {
+//      cycle();
+//      if (_dma_flag) {
+//         /* If DMA in progress, wait 2 cycles before transferring */
+//         if (++_dma_count >= 0) {
+//            uint8_t   dma_data;
+//             /* Transfer the data */
+//             _mem[(_dma_addr >> 8) & 0xff]->read(dma_data,
+//                                    _dma_addr | (uint16_t)(_dma_count & 0xff));
+//             _oam->write(dma_data, (uint16_t)(_dma_count & 0xff));
+//             /* Stop at 160 bytes transferred */
+//             if (_dma_count == 0x9f) {
+//                 _dma_flag = 0;
+//             }
+// //printf("DMA Write %04x %04x %02x %d\n", addr, (_dma_addr & 0xff00) | _dma_count, dma_data,
+// _dma_count);
+//             if (_mem[(addr >> 8) & 0xff]->bus() == 2) {
+//                 cycle();
+//                 return;
+//             }
+//             if (_mem[(addr >> 8) & 0xff]->bus() == _dma_bus) {
+//                 cycle();
+//                 return;
+//             }
+//          }
+//      }
+//      /* Do actual write */
+//      _mem[(addr >> 8) & 0xff]->write(data, addr);
+//      if (_mem[(addr >> 8) & 0xff]->bus() == 0) {
+//          prev_bus = data;
+//      } else {
+//          prev_bus = 0xff;
+//      }
+//      cycle();
+// }
+
+void Bus::write8(uint16_t addr, uint8_t data) {
     // 0000-00FF  Boot ROM (while enabled)
     // 0100-3FFF  ROM bank 0
     // 4000-7FFF  ROM bank n
@@ -123,60 +159,84 @@ void Bus::write8(uint16_t addr, uint8_t value) {
     // FF80-FFFE  HRAM
     // FFFF       IE register
 
+    if (_dma_flag) {
+        if (++_dma_count <) {
+        }
+    }
     if (addr < 0x8000) {
         return;
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
-        VRAM[addr - 0x8000] = value;
+        VRAM[addr - 0x8000] = data;
         return;
     } else if (addr >= 0xA000 && addr <= 0xBFFF) {
-        EXTERNAL_RAM[addr - 0xA000] = value;
+        EXTERNAL_RAM[addr - 0xA000] = data;
         return;
     }
     if (addr >= 0xC000 && addr <= 0xDFFF) {
         if (addr == 0xD800) {
-            // printf("[WRITE D800] = %02X \n", value);
+            // printf("[WRITE D800] = %02X \n", data);
         }
-        WRAM[addr - 0xC000] = value;
+        WRAM[addr - 0xC000] = data;
         return;
     } else if (addr >= 0xE000 && addr <= 0xFDFF) {
-        WRAM[addr - 0x2000] = value;
+        WRAM[addr - 0x2000] = data;
         return;
     } else if (addr >= 0xFE00 && addr <= 0xFE9F) {
-        OAM[addr - 0xFE00] = value;
+        OAM[addr - 0xFE00] = data;
         return;
     } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
         return; // unused
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr >= 0xFF01 && addr <= 0xFF02) {
-            serial.write(addr, value);
+            serial.write(addr, data);
             return;
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {
-            _timer->write(addr, value);
+            _timer->write(addr, data);
             return;
         } else if (addr == 0xFF0F) {
-            _interrupt->write(addr, value);
+            _interrupt->write(addr, data);
             return;
         } else if (addr == 0xFF44) {
-            _ppu->reset_ly(value);
+            _ppu->reset_ly(data);
+            return;
+        } // DMA transfer
+        else if (addr == 0xFF46) {
+            _dma_en = true;
+            write_dma(data);
+
             return;
         } else {
-            this->IO_REGISTERS[addr - 0xFF00] = value;
+            this->IO_REGISTERS[addr - 0xFF00] = data;
             return;
         }
     } else if (addr >= 0xFF80 && addr <= 0xFFFE) {
-        this->HRAM[addr - 0xFF80] = value;
+        this->HRAM[addr - 0xFF80] = data;
         return;
     } else if (addr == 0xFFFF) {
-        _interrupt->write(addr, value);
+        _interrupt->write(addr, data);
         return;
     } else {
         printf("Writable memory access out of bounds: %X\n", addr);
     }
 }
 
-void Bus::write16(uint16_t addr, uint16_t value) {
-    uint8_t low_byte  = value & 0xFF;
-    uint8_t high_byte = (value >> 8) & 0xFF;
+void Bus::dma_write(uint8_t data) {
+    if ((data & 0xe0) == 0xe0) {
+        data &= 0xdf;
+    }
+    _dma_addr = ((uint16_t)data) << 8;
+    _dma_bus  = _mem[data]->bus();
+    if (!_dma_flag) {
+        _dma_flag  = 1;
+        _dma_count = -2;
+    } else {
+        _dma_count = -1;
+    }
+}
+
+void Bus::write16(uint16_t addr, uint16_t data) {
+    uint8_t low_byte  = data & 0xFF;
+    uint8_t high_byte = (data >> 8) & 0xFF;
     write8(addr, low_byte);
     write8(addr + 1, high_byte);
 }

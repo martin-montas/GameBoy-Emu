@@ -38,6 +38,9 @@ class Bus : public SystemBus {
     IInterrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*     _joypad;          /* pointer to joypad object */
     uint8_t     _joyp_section;    /* tracks the select type of keys */
+    bool        _dma_flag;        /* flag for checking if dma is enabled */
+    uint16_t    _dma_addr;        /* holds the cuma is enabledrrent dma addr  */
+    int         _dma_count;       /* holds the current dma byte offset */
     uint8_t     _current_buttons; /* holds the keys state */
 
     std::unique_ptr<MBC> mbc;
@@ -65,7 +68,7 @@ class Bus : public SystemBus {
 
   public:
     explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad)
-        : _timer(timer), _interrupt(interrupt) {
+        : _timer(timer), _interrupt(interrupt), _dma_en(false), _dma_addr(0), _dma_count(0) {
         load_rom(file);
         _joypad = joypad;
         // check_rom_type();
@@ -77,7 +80,7 @@ class Bus : public SystemBus {
 
     bool ram_enabled = false;
     /*
-     * @brief: Reads based the 16 bit memory value
+     * @brief: Reads based the 16 bit memory data
      * from ROM/RAM.
      *
      */
@@ -87,8 +90,7 @@ class Bus : public SystemBus {
     }
 
     /*
-     * @brief: DMA transfer function. it reads  from the memory address
-     * specified by the
+     * @brief: DMA transfer function. it reads from the memory address
      */
     // TODO: to the following functions
 
@@ -103,18 +105,18 @@ class Bus : public SystemBus {
     //
     // this is a summary of DMA thanks to gemini
     uint8_t dma_read();
-    void    dma_write(uint8_t DMA_reg);
+    void    dma_write(uint8_t data);
 
     /* @brief: methods made for memory operations:
      * read8, write8, read16, and write16.
      * @param[in]: address to be written/read/
-     * @param[in]: value value to be written at address
+     * @param[in]: data data to be written at address
      * specified.
      */
     uint8_t  read8(uint16_t addr);
     uint16_t read16(uint16_t addr);
-    void     write8(uint16_t addr, uint8_t value);
-    void     write16(uint16_t addr, uint16_t value);
+    void     write8(uint16_t addr, uint8_t data);
+    void     write16(uint16_t addr, uint16_t data);
 
     /*
      * @brief: The follow methods are  setters and getters
@@ -126,7 +128,7 @@ class Bus : public SystemBus {
     uint8_t getIF() {
         return 0;
     }
-    void setIF(uint8_t value) {
+    void setIF(uint8_t data) {
         return;
     }
 

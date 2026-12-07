@@ -102,7 +102,7 @@ class Bus : public SystemBus {
     // (640 T-cycles), the DMA engine reads one byte per M-cycle from $XX00 + i and writes it to
     // $FE00 + i (for i from 0 to 159).
     //
-    //
+
     // this is a summary of DMA thanks to gemini
     uint8_t dma_read();
     void    dma_write(uint8_t data);

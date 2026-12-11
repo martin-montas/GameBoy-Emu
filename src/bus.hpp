@@ -42,6 +42,7 @@ class Bus : public SystemBus {
     uint8_t     _joyp_section;    /* tracks the select type of keys */
     bool        _dma_flag;        /* flag for checking if dma is enabled */
     uint16_t    _dma_addr;        /* holds the cuma is enabledrrent dma addr  */
+    int         _dma_cycle;       /* waits before the first dma transfer */
     bool        _dma_en;          /* tells if dma is enabled  */
     int         _dma_count;       /* holds the current dma byte offset */
     uint8_t     _current_buttons; /* holds the keys state */

@@ -222,31 +222,39 @@ void Bus::write8(uint16_t addr, uint8_t data) {
 
 void Bus::dma_step() {
     /*
-     * performas a single step in the dma process
-     * where 4 t cycles passes to the rest of the
+     * performas a single step in the dma process where 4 t cycles
+     * passes to the rest of the
      * of the components of the gameboy except
      * the CPU.
      *
      */
-}
+    if (!_dma_en) {
+        return;
+    }
+    /* gets dma data thru here */
+    uint8_t data = read8(_dma_addr + _dma_count);
 
-static void write_dma(uint8_t data) {
-    uint16_t s_dm_addr = ((uint16_t)data) << 8;
-    uint16_t e_dm_addr = start_dm_addr + 0x9F;
+    // FIXME: write to OAM here
+    _dma_count += 1;
+
+    /* terminates at the end of dma: at 160 */
+    if (_dma_count >= 160) {
+        _dma_count = 0;
+        _dma_en    = false;
+        _dma_addr  = 0;
+    }
 }
 
 void Bus::dma_write(uint8_t data) {
-    if ((data & 0xe0) == 0xe0) {
-        data &= 0xdf;
+    if (_dma_en) {
+        return;
     }
+    if (_dma_cycle >= 4) {
+        _dma_cycle -= 4;
+        return;
+    }
+    _dma_en   = true;
     _dma_addr = ((uint16_t)data) << 8;
-    _dma_bus  = _mem[data]->bus();
-    if (!_dma_flag) {
-        _dma_flag  = 1;
-        _dma_count = -2;
-    } else {
-        _dma_count = -1;
-    }
 }
 
 void Bus::write16(uint16_t addr, uint16_t data) {

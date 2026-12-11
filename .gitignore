@@ -1,11 +1,9 @@
 todo.md
-*.gb
 *.o
 test_runner
 .map
 dummy/
 .sym
-test/*
 gameboy-todo.md
 test_repos/
 gameboy

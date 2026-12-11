@@ -220,9 +220,19 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     }
 }
 
+void Bus::dma_step() {
+    /*
+     * performas a single step in the dma process
+     * where 4 t cycles passes to the rest of the
+     * of the components of the gameboy except
+     * the CPU.
+     *
+     */
+}
+
 static void write_dma(uint8_t data) {
-    uint16_t start_dm_addr = data << 8;
-    uint16_t end_dm_addr   = start_dm_addr + 0x9F;
+    uint16_t s_dm_addr = ((uint16_t)data) << 8;
+    uint16_t e_dm_addr = start_dm_addr + 0x9F;
 }
 
 void Bus::dma_write(uint8_t data) {

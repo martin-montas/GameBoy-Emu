@@ -138,6 +138,13 @@ class Bus : public SystemBus {
     }
 
     /*
+     * @brief handles dma from within the Bus object for ease of use.
+     * @param[in]: nothing.
+     * @returns: void.
+     */
+    void dma_step();
+
+    /*
      * @brief: Loads the rom file into the
      * romData vector
      * @param[in]: File name that will be used as rom.

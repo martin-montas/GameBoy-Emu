@@ -5,7 +5,6 @@
 #ifndef _DMA_HPP_
 #define _DMA_HPP_
 
-#include "bus.hpp"
 class DMA {
 
   public:
@@ -16,6 +15,6 @@ class DMA {
     inline explicit DMA() {
         // foobar
     }
-}
+};
 
 #endif // !_DMA_HPP_

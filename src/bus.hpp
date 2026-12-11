@@ -9,6 +9,7 @@
 #include "serial.hpp"
 #include "system-bus.hpp"
 #include "ppu.hpp"
+#include "dma.hpp"
 #include "joypad.hpp"
 
 #include <memory>
@@ -37,9 +38,11 @@ class Bus : public SystemBus {
     Timer*      _timer;           /* pointer to timer object */
     IInterrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*     _joypad;          /* pointer to joypad object */
+    DMA*        _dma;             /* pointer to DMA */
     uint8_t     _joyp_section;    /* tracks the select type of keys */
     bool        _dma_flag;        /* flag for checking if dma is enabled */
     uint16_t    _dma_addr;        /* holds the cuma is enabledrrent dma addr  */
+    bool        _dma_en;          /* tells if dma is enabled  */
     int         _dma_count;       /* holds the current dma byte offset */
     uint8_t     _current_buttons; /* holds the keys state */
 
@@ -67,8 +70,10 @@ class Bus : public SystemBus {
     uint8_t INTERRUPT[1]          = {};
 
   public:
-    explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad)
-        : _timer(timer), _interrupt(interrupt), _dma_en(false), _dma_addr(0), _dma_count(0) {
+    explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad,
+                 DMA* dma)
+        : _timer(timer), _interrupt(interrupt), _dma(dma), _dma_en(false), _dma_addr(0),
+          _dma_count(0) {
         load_rom(file);
         _joypad = joypad;
         // check_rom_type();

@@ -11,6 +11,7 @@
 #include "instructions.hpp"
 #include "bus.hpp"
 #include "serial.hpp"
+#include "dma.hpp"
 #include "timer.hpp"
 #include "joypad.hpp"
 #include "interrupt.hpp"
@@ -29,6 +30,7 @@ class GameBoy {
     Ppu*       _ppu;             /* pointer to ppu object */
     Interrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*    _joypad;          /* pinter to joypad object */
+    DMA*       _dma;             /* instance of dma */
     SDL*       _sdl;             /* pointer to SDL2 object */
     bool       emulationRunning; /* bool to emulator running state */
     int        cycle_count = 0;  /* counter to CPU's T cycles */
@@ -43,7 +45,8 @@ class GameBoy {
         _timer     = new Timer(_interrupt);
         _ppu       = new Ppu(_interrupt);
         _joypad    = new JoyPad();
-        _bus       = new Bus(file, _timer, _interrupt, _joypad);
+        _dma       = new DMA();
+        _bus       = new Bus(file, _timer, _interrupt, _joypad, _dma);
 
         _bus->attach(_ppu);
         _sdl = new SDL();

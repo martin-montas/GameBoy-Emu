@@ -10,7 +10,6 @@
 
 void GameBoy::run() {
     _sdl->init();
-    // while (SDL_PollEvent(&_sdl->event) && _sdl->display_running) {
     while (_sdl->display_running) {
         while (SDL_PollEvent(&_sdl->event)) {
             switch (_sdl->event.type) {
@@ -89,7 +88,16 @@ void GameBoy::run() {
                 break;
             }
         }
-        int current_cycle = _cpu->step();
+
+        /* returns dma t cycles */
+        if (bus->dma_en) {
+            int current_cycle = 4;
+            _dma->step();
+        } else {
+            int current_cycle = _cpu->step();
+        }
+
+        /* checks for pending ime */
         if (_cpu->ime_pending) {
             _cpu->_ime        = 1;
             _cpu->ime_pending = false;
@@ -104,12 +112,14 @@ void GameBoy::run() {
             }
         }
 
+        /* is cpu halted */
         if (_cpu->halted) {
             if (((_interrupt->_IF & _interrupt->_IE) & 0x1F) != 0) {
                 _cpu->halted = false;
             }
         }
 
+        /* handles interrupt */
         if (_cpu->_ime) {
             if (((_interrupt->_IF & _interrupt->_IE) & 0x1F) != 0) {
                 _interrupt->exec_handler();

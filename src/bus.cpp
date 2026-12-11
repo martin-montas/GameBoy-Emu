@@ -65,22 +65,22 @@ uint8_t Bus::read8(uint16_t addr) {
 
     if (addr == 0xD800) {
         return WRAM[addr - 0xC000];
-    } else if (addr < 0x8000) {
+    } else if (!(_dma_en) && addr < 0x8000) {
         return this->romData[addr];
-    } else if (addr >= 0x8000 && addr <= 0x9FFF) {
+    } else if (!(_dma_en) && addr >= 0x8000 && addr <= 0x9FFF) {
         return VRAM[addr - 0x8000];
-    } else if (addr >= 0xA000 && addr <= 0xBFFF) {
+    } else if (!(_dma_en) && addr >= 0xA000 && addr <= 0xBFFF) {
         // this should also go to mbc
         return EXTERNAL_RAM[addr - 0xA000];
-    } else if (addr >= 0xC000 && addr <= 0xDFFF) {
+    } else if (!(_dma_en) && addr >= 0xC000 && addr <= 0xDFFF) {
         return WRAM[addr - 0xC000];
-    } else if (addr >= 0xE000 && addr <= 0xFDFF) {
+    } else if (!(_dma_en) && addr >= 0xE000 && addr <= 0xFDFF) {
         return WRAM[addr - 0x2000];
-    } else if (addr >= 0xFE00 && addr <= 0xFE9F) {
+    } else if (!(_dma_en) && addr >= 0xFE00 && addr <= 0xFE9F) {
         return OAM[addr - 0xFE00];
-    } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
+    } else if (!(_dma_en) && addr >= 0xFEA0 && addr <= 0xFEFF) {
         return 0xFF;
-    } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
+    } else if (!(_dma_en) && addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr >= 0xFF01 && addr <= 0xFF02) {
             return serial.read(addr);
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {
@@ -218,6 +218,11 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else {
         printf("Writable memory access out of bounds: %X\n", addr);
     }
+}
+
+static void write_dma(uint8_t data) {
+    uint16_t start_dm_addr = data << 8;
+    uint16_t end_dm_addr   = start_dm_addr + 0x9F;
 }
 
 void Bus::dma_write(uint8_t data) {

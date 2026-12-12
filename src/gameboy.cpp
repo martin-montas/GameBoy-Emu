@@ -88,13 +88,14 @@ void GameBoy::run() {
                 break;
             }
         }
+        int current_cycle;
 
         /* returns dma t cycles */
-        if (_bus->dma_en) {
-            int current_cycle = 4;
-            _dma->dma_step();
+        if (_bus->_dma_en) {
+            current_cycle = 4;
+            _bus->dma_step();
         } else {
-            int current_cycle = _cpu->step();
+            current_cycle = _cpu->step();
         }
 
         /* checks for pending ime */

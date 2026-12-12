@@ -14,3 +14,4 @@ src/*.gch
 SameBoy
 gameboy-doctor/
 dmg_boot.bin
+test/mooneye-test-suite/build/

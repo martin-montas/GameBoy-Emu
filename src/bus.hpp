@@ -43,7 +43,6 @@ class Bus : public SystemBus {
     bool        _dma_flag;        /* flag for checking if dma is enabled */
     uint16_t    _dma_addr;        /* holds the cuma is enabledrrent dma addr  */
     int         _dma_cycle;       /* waits before the first dma transfer */
-    bool        _dma_en;          /* tells if dma is enabled  */
     int         _dma_count;       /* holds the current dma byte offset */
     uint8_t     _current_buttons; /* holds the keys state */
 
@@ -79,6 +78,10 @@ class Bus : public SystemBus {
         _joypad = joypad;
         // check_rom_type();
     }
+
+    /* tells if dma is enabled  */
+    bool _dma_en;
+
     /* @brief: holds rom data. the ROM Can have extra memory
      * given by its type which can be MBC0, MBC1 etc.
      */

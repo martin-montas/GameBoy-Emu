@@ -63,9 +63,7 @@ uint8_t Bus::read8(uint16_t addr) {
     // FF80-FFFE  HRAM
     // FFFF       IE register
 
-    if (addr == 0xD800) {
-        return WRAM[addr - 0xC000];
-    } else if (!(_dma_en) && addr < 0x8000) {
+    if (addr < 0x8000) {
         return this->romData[addr];
     } else if (!(_dma_en) && addr >= 0x8000 && addr <= 0x9FFF) {
         return VRAM[addr - 0x8000];
@@ -159,10 +157,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     // FF80-FFFE  HRAM
     // FFFF       IE register
 
-    if (_dma_flag) {
-        if (++_dma_count <) {
-        }
-    }
     if (addr < 0x8000) {
         return;
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
@@ -174,7 +168,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     }
     if (addr >= 0xC000 && addr <= 0xDFFF) {
         if (addr == 0xD800) {
-            // printf("[WRITE D800] = %02X \n", data);
         }
         WRAM[addr - 0xC000] = data;
         return;
@@ -201,8 +194,7 @@ void Bus::write8(uint16_t addr, uint8_t data) {
             return;
         } // DMA transfer
         else if (addr == 0xFF46) {
-            _dma_en = true;
-            write_dma(data);
+            dma_write(data);
 
             return;
         } else {
@@ -232,7 +224,9 @@ void Bus::dma_step() {
         return;
     }
     /* gets dma data thru here */
+    printf("----------------%X\n", (_dma_addr + _dma_count));
     uint8_t data = read8(_dma_addr + _dma_count);
+    write8(0xFE00 + _dma_count, data);
 
     // FIXME: write to OAM here
     _dma_count += 1;

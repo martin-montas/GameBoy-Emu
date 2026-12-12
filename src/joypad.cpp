@@ -36,4 +36,5 @@ uint8_t JoyPad::read() {
 uint8_t JoyPad::write(uint8_t val) {
     // _joy_buttons = val;
     _joyp_selection = (val >> 3) & 1;
+    return _joyp_selection;
 }

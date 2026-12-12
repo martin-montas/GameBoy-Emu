@@ -92,7 +92,7 @@ void GameBoy::run() {
         int current_cycle;
 
         /* returns dma t cycles */
-        if (_bus->_dma_flag) {
+        if (_dma->_dma_flag) {
             current_cycle = 4;
             _dma->step();
         } else {

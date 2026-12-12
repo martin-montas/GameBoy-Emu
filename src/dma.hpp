@@ -13,10 +13,10 @@ class DMA {
     Bus*     _bus;       /* pointer to bus object */
     uint16_t _dma_addr;  /* Holds the cuma is enabledrrent dma addr  */
     int      _dma_count; /* Waits 2 cycles until dma transfer */
-    uint8_t  _dma_data;  /* Last value written to dma */
     uint8_t  _dma_indx;  /* the index of the dma transfer */
-    uint8_t  _dma_flag;  /* is dma enabled */
   public:
+    uint8_t _dma_flag; /* is dma enabled */
+    uint8_t _dma_data; /* Last value written to dma */
     DMA() {}
     /*
      * @brief: Does a single step on the dma transfer progression

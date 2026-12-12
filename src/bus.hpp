@@ -9,8 +9,8 @@
 #include "serial.hpp"
 #include "system-bus.hpp"
 #include "ppu.hpp"
-#include "dma.hpp"
 #include "joypad.hpp"
+#include "dma.hpp"
 
 #include <memory>
 #include <stdint.h>
@@ -38,12 +38,9 @@ class Bus : public SystemBus {
     Timer*      _timer;           /* pointer to timer object */
     IInterrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*     _joypad;          /* pointer to joypad object */
-    DMA*        _dma;             /* pointer to DMA */
+    DMA         _dma;             /* pointer to dma object */
     uint8_t     _joyp_section;    /* tracks the select type of keys */
-    bool        _dma_flag;        /* flag for checking if dma is enabled */
-    uint16_t    _dma_addr;        /* holds the cuma is enabledrrent dma addr  */
-    int         _dma_cycle;       /* waits before the first dma transfer */
-    int         _dma_count;       /* holds the current dma byte offset */
+    uint8_t     _dma_indx;        /* last value written to dma */
     uint8_t     _current_buttons; /* holds the keys state */
 
     std::unique_ptr<MBC> mbc;
@@ -71,16 +68,14 @@ class Bus : public SystemBus {
 
   public:
     explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad,
-                 DMA* dma)
-        : _timer(timer), _interrupt(interrupt), _dma(dma), _dma_en(false), _dma_addr(0),
-          _dma_count(0) {
+                 DMA dma)
+        : _timer(timer), _interrupt(interrupt), _dma(dma), _joypad(joypad) {
         load_rom(file);
-        _joypad = joypad;
         // check_rom_type();
     }
 
     /* tells if dma is enabled  */
-    bool _dma_en;
+    bool _dma_flag;
 
     /* @brief: holds rom data. the ROM Can have extra memory
      * given by its type which can be MBC0, MBC1 etc.

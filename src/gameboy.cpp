@@ -7,6 +7,7 @@
 #include "gameboy.hpp"
 #include "cpu.hpp"
 #include "joypad.hpp"
+#include "dma.hpp"
 
 void GameBoy::run() {
     _sdl->init();
@@ -91,9 +92,9 @@ void GameBoy::run() {
         int current_cycle;
 
         /* returns dma t cycles */
-        if (_bus->_dma_en) {
+        if (_bus->_dma_flag) {
             current_cycle = 4;
-            _bus->dma_step();
+            _dma->step();
         } else {
             current_cycle = _cpu->step();
         }

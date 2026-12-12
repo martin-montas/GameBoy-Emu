@@ -63,22 +63,27 @@ uint8_t Bus::read8(uint16_t addr) {
     // FF80-FFFE  HRAM
     // FFFF       IE register
 
+    if (_dma_en) {
+        if (++_dma_count >= 0) {
+        }
+    }
+
     if (addr < 0x8000) {
         return this->romData[addr];
-    } else if (!(_dma_en) && addr >= 0x8000 && addr <= 0x9FFF) {
+    } else if (addr >= 0x8000 && addr <= 0x9FFF) {
         return VRAM[addr - 0x8000];
-    } else if (!(_dma_en) && addr >= 0xA000 && addr <= 0xBFFF) {
+    } else if (addr >= 0xA000 && addr <= 0xBFFF) {
         // this should also go to mbc
         return EXTERNAL_RAM[addr - 0xA000];
-    } else if (!(_dma_en) && addr >= 0xC000 && addr <= 0xDFFF) {
+    } else if (addr >= 0xC000 && addr <= 0xDFFF) {
         return WRAM[addr - 0xC000];
-    } else if (!(_dma_en) && addr >= 0xE000 && addr <= 0xFDFF) {
+    } else if (addr >= 0xE000 && addr <= 0xFDFF) {
         return WRAM[addr - 0x2000];
-    } else if (!(_dma_en) && addr >= 0xFE00 && addr <= 0xFE9F) {
+    } else if (addr >= 0xFE00 && addr <= 0xFE9F) {
         return OAM[addr - 0xFE00];
-    } else if (!(_dma_en) && addr >= 0xFEA0 && addr <= 0xFEFF) {
+    } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
         return 0xFF;
-    } else if (!(_dma_en) && addr >= 0xFF00 && addr <= 0xFF7F) {
+    } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr >= 0xFF01 && addr <= 0xFF02) {
             return serial.read(addr);
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {
@@ -91,6 +96,8 @@ uint8_t Bus::read8(uint16_t addr) {
             return _ppu->read_ly();
         } else if (addr == 0xFF00) {
             return _joypad->read();
+        } else if (addr == 0xFF46) {
+            return _dma_data;
         } else {
             return IO_REGISTERS[addr - 0xFF00];
         }
@@ -105,43 +112,6 @@ uint8_t Bus::read8(uint16_t addr) {
     }
     return 0xFF;
 }
-
-// void Memory::write(uint8_t data, uint16_t addr) {
-//      cycle();
-//      if (_dma_flag) {
-//         /* If DMA in progress, wait 2 cycles before transferring */
-//         if (++_dma_count >= 0) {
-//            uint8_t   dma_data;
-//             /* Transfer the data */
-//             _mem[(_dma_addr >> 8) & 0xff]->read(dma_data,
-//                                    _dma_addr | (uint16_t)(_dma_count & 0xff));
-//             _oam->write(dma_data, (uint16_t)(_dma_count & 0xff));
-//             /* Stop at 160 bytes transferred */
-//             if (_dma_count == 0x9f) {
-//                 _dma_flag = 0;
-//             }
-// //printf("DMA Write %04x %04x %02x %d\n", addr, (_dma_addr & 0xff00) | _dma_count, dma_data,
-// _dma_count);
-//             if (_mem[(addr >> 8) & 0xff]->bus() == 2) {
-//                 cycle();
-//                 return;
-//             }
-//             if (_mem[(addr >> 8) & 0xff]->bus() == _dma_bus) {
-//                 cycle();
-//                 return;
-//             }
-//          }
-//      }
-//      /* Do actual write */
-//      _mem[(addr >> 8) & 0xff]->write(data, addr);
-//      if (_mem[(addr >> 8) & 0xff]->bus() == 0) {
-//          prev_bus = data;
-//      } else {
-//          prev_bus = 0xff;
-//      }
-//      cycle();
-// }
-
 void Bus::write8(uint16_t addr, uint8_t data) {
     // 0000-00FF  Boot ROM (while enabled)
     // 0100-3FFF  ROM bank 0
@@ -210,45 +180,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else {
         printf("Writable memory access out of bounds: %X\n", addr);
     }
-}
-
-void Bus::dma_step() {
-    /*
-     * performas a single step in the dma process where 4 t cycles
-     * passes to the rest of the
-     * of the components of the gameboy except
-     * the CPU.
-     *
-     */
-    if (!_dma_en) {
-        return;
-    }
-    /* gets dma data thru here */
-    printf("----------------%X\n", (_dma_addr + _dma_count));
-    uint8_t data = read8(_dma_addr + _dma_count);
-    write8(0xFE00 + _dma_count, data);
-
-    // FIXME: write to OAM here
-    _dma_count += 1;
-
-    /* terminates at the end of dma: at 160 */
-    if (_dma_count >= 160) {
-        _dma_count = 0;
-        _dma_en    = false;
-        _dma_addr  = 0;
-    }
-}
-
-void Bus::dma_write(uint8_t data) {
-    if (_dma_en) {
-        return;
-    }
-    if (_dma_cycle >= 4) {
-        _dma_cycle -= 4;
-        return;
-    }
-    _dma_en   = true;
-    _dma_addr = ((uint16_t)data) << 8;
 }
 
 void Bus::write16(uint16_t addr, uint16_t data) {

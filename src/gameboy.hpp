@@ -27,10 +27,10 @@ class GameBoy {
     Serial*    _serial;          /* pointer to serial object */
     Timer*     _timer;           /* pointer to timer object */
     Bus*       _bus;             /* pointer to bus object */
+    DMA*       _dma;             /* pointer to dma object */
     Ppu*       _ppu;             /* pointer to ppu object */
     Interrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*    _joypad;          /* pinter to joypad object */
-    DMA*       _dma;             /* instance of dma */
     SDL*       _sdl;             /* pointer to SDL2 object */
     bool       emulationRunning; /* bool to emulator running state */
     int        cycle_count = 0;  /* counter to CPU's T cycles */

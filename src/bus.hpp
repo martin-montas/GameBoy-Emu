@@ -9,8 +9,8 @@
 #include "serial.hpp"
 #include "system-bus.hpp"
 #include "ppu.hpp"
-#include "joypad.hpp"
 #include "dma.hpp"
+#include "joypad.hpp"
 
 #include <memory>
 #include <stdint.h>
@@ -38,9 +38,8 @@ class Bus : public SystemBus {
     Timer*      _timer;           /* pointer to timer object */
     IInterrupt* _interrupt;       /* pointer to interrupt object */
     JoyPad*     _joypad;          /* pointer to joypad object */
-    DMA         _dma;             /* pointer to dma object */
+    DMA*        _dma;             /* pointer to dma object */
     uint8_t     _joyp_section;    /* tracks the select type of keys */
-    uint8_t     _dma_indx;        /* last value written to dma */
     uint8_t     _current_buttons; /* holds the keys state */
 
     std::unique_ptr<MBC> mbc;
@@ -68,14 +67,12 @@ class Bus : public SystemBus {
 
   public:
     explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad,
-                 DMA dma)
-        : _timer(timer), _interrupt(interrupt), _dma(dma), _joypad(joypad) {
+                 DMA* dma)
+        : _timer(timer), _interrupt(interrupt), _joypad(joypad), _dma(dma) {
         load_rom(file);
+
         // check_rom_type();
     }
-
-    /* tells if dma is enabled  */
-    bool _dma_flag;
 
     /* @brief: holds rom data. the ROM Can have extra memory
      * given by its type which can be MBC0, MBC1 etc.
@@ -92,25 +89,6 @@ class Bus : public SystemBus {
     void attach(Ppu* ppu) {
         _ppu = ppu;
     }
-
-    /*
-     * @brief: DMA transfer function. it reads from the memory address
-     */
-    // TODO: to the following functions
-
-    // How That Works Step by Step
-    // CPU writes XX to FF46: The CPU stores a single byte XX into the DMA register ($FF46).
-    // DMA latches the source page ($XX00): The DMA controller takes XX as the high byte of the
-    // source address, giving a 160-byte source block from $XX00 through $XX9F (for example, writing
-    // $C0 copies $C000–$C09F). DMA copies bytes into OAM ($FE00–$FE9F): Over the next 160 M-cycles
-    // (640 T-cycles), the DMA engine reads one byte per M-cycle from $XX00 + i and writes it to
-    // $FE00 + i (for i from 0 to 159).
-    //
-
-    // this is a summary of DMA thanks to gemini
-    uint8_t dma_read();
-    void    dma_write(uint8_t data);
-
     /* @brief: methods made for memory operations:
      * read8, write8, read16, and write16.
      * @param[in]: address to be written/read/
@@ -135,13 +113,6 @@ class Bus : public SystemBus {
     void setIF(uint8_t data) {
         return;
     }
-
-    /*
-     * @brief handles dma from within the Bus object for ease of use.
-     * @param[in]: nothing.
-     * @returns: void.
-     */
-    void dma_step();
 
     /*
      * @brief: Loads the rom file into the

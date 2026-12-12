@@ -63,7 +63,8 @@ uint8_t Bus::read8(uint16_t addr) {
     // FF80-FFFE  HRAM
     // FFFF       IE register
 
-    if (_dma_en) {
+    if (_dma_flag) {
+        // FIXME
         if (++_dma_count >= 0) {
         }
     }
@@ -97,7 +98,7 @@ uint8_t Bus::read8(uint16_t addr) {
         } else if (addr == 0xFF00) {
             return _joypad->read();
         } else if (addr == 0xFF46) {
-            return _dma_data;
+            return dma->_dma_data;
         } else {
             return IO_REGISTERS[addr - 0xFF00];
         }

@@ -47,8 +47,9 @@ class GameBoy {
         _joypad    = new JoyPad();
         _dma       = new DMA();
         _bus       = new Bus(file, _timer, _interrupt, _joypad, _dma);
-
+        _dma->set_bus(_bus);
         _bus->attach(_ppu);
+
         _sdl = new SDL();
         _cpu = new Cpu(_bus, _interrupt);
         _interrupt->attach(_cpu);

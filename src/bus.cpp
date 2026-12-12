@@ -110,6 +110,7 @@ uint8_t Bus::read8(uint16_t addr) {
     }
     return 0xFF;
 }
+
 void Bus::write8(uint16_t addr, uint8_t data) {
     // 0000-00FF  Boot ROM (while enabled)
     // 0100-3FFF  ROM bank 0

@@ -48,6 +48,8 @@ uint16_t Bus::read16(uint16_t addr) {
     return (high_byte << 8) | low_byte;
 }
 
+int _dma_count = -2;
+
 uint8_t Bus::read8(uint16_t addr) {
     // 0000-00FF  Boot ROM (while enabled)
     // 0100-3FFF  ROM bank 0
@@ -62,8 +64,8 @@ uint8_t Bus::read8(uint16_t addr) {
     // FF00-FF7F  I/O registers
     // FF80-FFFE  HRAM
     // FFFF       IE register
-
     if (_dma->_dma_flag) {
+        _dma->read();
     }
 
     if (addr < 0x8000) {
@@ -125,6 +127,17 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     // FF00-FF7F  I/O registers
     // FF80-FFFE  HRAM
     // FFFF       IE register
+
+    if (_dma->_dma_flag) {
+        if (++_dma_count >= 0) {
+
+            /* handles dma */
+            if (_dma->_dma_addr == addr) {
+                // TODO: you are here!!!
+            }
+            _dma->write(addr);
+        }
+    }
 
     if (addr < 0x8000) {
         return;

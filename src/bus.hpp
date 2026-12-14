@@ -24,6 +24,9 @@
 #define WRAM_SIZE 0x2000
 #define IO_SIZE   0x80
 
+/* For counting  cycles for dma */
+extern int _dma_count;
+
 /*
  * @brief: this class deals with memory mappings
  * for reading and writing to RAM and reading to ROM.

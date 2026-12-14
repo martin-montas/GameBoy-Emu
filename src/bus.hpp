@@ -9,7 +9,6 @@
 #include "serial.hpp"
 #include "system-bus.hpp"
 #include "ppu.hpp"
-#include "dma.hpp"
 #include "joypad.hpp"
 
 #include <memory>
@@ -36,14 +35,18 @@ class Timer;
 class IInterrupt;
 class JoyPad;
 class Bus : public SystemBus {
-    Serial      serial;           /* serial buffer object */
-    Ppu*        _ppu;             /* pointer to pixel object */
-    Timer*      _timer;           /* pointer to timer object */
-    IInterrupt* _interrupt;       /* pointer to interrupt object */
-    JoyPad*     _joypad;          /* pointer to joypad object */
-    DMA*        _dma;             /* pointer to dma object */
-    uint8_t     _joyp_section;    /* tracks the select type of keys */
-    uint8_t     _current_buttons; /* holds the keys state */
+    Serial      serial;     /* serial buffer object */
+    Ppu*        _ppu;       /* pointer to pixel object */
+    Timer*      _timer;     /* pointer to timer object */
+    IInterrupt* _interrupt; /* pointer to interrupt object */
+    JoyPad*     _joypad;    /* pointer to joypad object */
+    uint16_t    _dma_addr;
+    int         _dma_count;
+    uint8_t     _dma_bus;
+    uint8_t     _dma_data;
+
+    uint8_t _joyp_section;    /* tracks the select type of keys */
+    uint8_t _current_buttons; /* holds the keys state */
 
     std::unique_ptr<MBC> mbc;
 
@@ -69,14 +72,17 @@ class Bus : public SystemBus {
     uint8_t INTERRUPT[1]          = {};
 
   public:
-    explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad,
-                 DMA* dma)
-        : _timer(timer), _interrupt(interrupt), _joypad(joypad), _dma(dma) {
+    explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad)
+
+        : _timer(timer), _interrupt(interrupt), _joypad(joypad) {
         load_rom(file);
 
         // check_rom_type();
     }
 
+    void dma_step();
+
+    bool _dma_flag;
     /* @brief: holds rom data. the ROM Can have extra memory
      * given by its type which can be MBC0, MBC1 etc.
      */
@@ -103,6 +109,9 @@ class Bus : public SystemBus {
     void     write8(uint16_t addr, uint8_t data);
     void     write16(uint16_t addr, uint16_t data);
 
+    void dma_write(uint8_t data);
+
+    void oam_write_handler(uint16_t addr, uint8_t data);
     /*
      * @brief: The follow methods are  setters and getters
      * for the interrupt registers: currently not implemented.

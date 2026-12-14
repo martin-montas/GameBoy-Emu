@@ -17,6 +17,7 @@ class DMA {
     uint8_t  _dma_flag; /* is dma enabled */
     uint8_t  _dma_data; /* Last value written to dma */
     uint16_t _dma_addr; /* Holds the cuma is enabledrrent dma addr  */
+    uint8_t  _dma_bus;
 
     DMA() {}
     /*

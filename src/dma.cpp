@@ -26,7 +26,7 @@ void DMA::step() {
  * to the dma
  * @return: the previous data given to dma.
  */
-uint8_t DMA::read() {
+uint8_t DMA::read(uint8_t data) {
     return _dma_data;
 }
 
@@ -37,9 +37,11 @@ uint8_t DMA::read() {
  */
 void DMA::write(uint8_t data) {
     /* returns early if dma is enabled */
-    if (_dma_flag) {
-        return;
+    if ((data & 0xe0) == 0xe0) {
+        data &= 0xdf;
     }
+    _dma_addr = ((uint16_t)data) << 8;
+    _dma_bus  = data;
     if (!_dma_flag) {
         _dma_flag  = true;
         _dma_indx  = 0;

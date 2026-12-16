@@ -80,6 +80,8 @@ uint8_t Bus::read8(uint16_t addr) {
             return _joypad->read();
         } else if (addr == 0xFF46) {
             return _dma_data;
+        } else {
+            return IO_REGISTERS[addr - 0xFF00];
         }
     } else if (addr >= 0xFF80 && addr <= 0xFFFE) {
         return this->HRAM[addr - 0xFF80];

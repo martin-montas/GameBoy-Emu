@@ -48,34 +48,13 @@ uint16_t Bus::read16(uint16_t addr) {
     return (high_byte << 8) | low_byte;
 }
 
-// int _dma_count = -2;
-
 uint8_t Bus::read8(uint16_t addr) {
-    // 0000-00FF  Boot ROM (while enabled)
-    // 0100-3FFF  ROM bank 0
-    // 4000-7FFF  ROM bank n
-    // 8000-9FFF  VRAM
-    // A000-BFFF  Cartridge RAM
-    // C000-CFFF  WRAM bank 0
-    // D000-DFFF  WRAM bank 1
-    // E000-FDFF  Echo RAM
-    // FE00-FE9F  OAM
-    // FEA0-FEFF  Unusable
-    // FF00-FF7F  I/O registers
-    // FF80-FFFE  HRAM
-    // FFFF       IE register
-
-    // if (_dma_flag) {
-    //     // _dma->read();
-    // }
-
     if (addr < 0x8000) {
         return this->romData[addr];
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
         return VRAM[addr - 0x8000];
     } else if (addr >= 0xA000 && addr <= 0xBFFF) {
-        // this should also go to mbc
-        return EXTERNAL_RAM[addr - 0xA000];
+        return EXTERNAL_RAM[addr - 0xA000]; // this should also go to mbc
     } else if (addr >= 0xC000 && addr <= 0xDFFF) {
         return WRAM[addr - 0xC000];
     } else if (addr >= 0xE000 && addr <= 0xFDFF) {
@@ -101,10 +80,7 @@ uint8_t Bus::read8(uint16_t addr) {
             return _joypad->read();
         } else if (addr == 0xFF46) {
             return _dma_data;
-        } else {
-            return IO_REGISTERS[addr - 0xFF00];
         }
-
     } else if (addr >= 0xFF80 && addr <= 0xFFFE) {
         return this->HRAM[addr - 0xFF80];
     } else if (addr == 0xFFFF) {
@@ -117,39 +93,6 @@ uint8_t Bus::read8(uint16_t addr) {
 }
 
 void Bus::write8(uint16_t addr, uint8_t data) {
-    // 0000-00FF  Boot ROM (while enabled)
-    // 0100-3FFF  ROM bank 0
-    // 4000-7FFF  ROM bank n
-    // 8000-9FFF  VRAM
-    // A000-BFFF  Cartridge RAM
-    // C000-CFFF  WRAM bank 0
-    // D000-DFFF  WRAM bank 1
-    // E000-FDFF  Echo RAM
-    // FE00-FE9F  OAM
-    // FEA0-FEFF  Unusable
-    // FF00-FF7F  I/O registers
-    // FF80-FFFE  HRAM
-    // FFFF       IE register
-
-    if (_dma_flag) {
-        /* If DMA in progress, wait 2 cycles before transferring */
-        if (++_dma_count >= 0) {
-            uint8_t dma_data;
-            /* Transfer the data to oam*/
-            for (int indx = 0; indx < 0x9f; indx++) {
-                uint16_t src_addr = (_dma_addr) + (indx & 0xFF);
-                OAM[indx]         = read8(src_addr);
-            }
-            /* Stop at 160 bytes transferred */
-            if (_dma_count == 0x9f) {
-                _dma_flag  = 0;
-                _dma_count = -2;
-            }
-            if (addr == _dma_bus) {
-                return;
-            }
-        }
-    }
     if (addr < 0x8000) {
         return;
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
@@ -176,6 +119,7 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr == 0xFF00) {
             _joypad->write(data);
+            IO_REGISTERS[0xFF00 - addr] = data;
             return;
         } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             serial.write(addr, data);
@@ -243,3 +187,5 @@ void Bus::dma_write(uint8_t data) {
 // void Bus::dma_step(uint8_t data) {
 //     //
 // }
+//
+// void Bus::read_mmu_byte() {}

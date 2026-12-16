@@ -65,41 +65,39 @@ void JoyPad::check() {
 }
 
 void JoyPad::interrupt_handler() {
-    if ((_joy_buttons & 0xFF) == 15) {
-        l_bits_set = true;
-    } else if ((l_bits_set) && ((_joy_buttons & 0xFF) < 15)) {
-        l_bits_set = false;
+    if (_joyp_state) {
+        _joypad     = _joyp_state;
+        _joyp_state = 0;
         _interrupt->request_interrupt(INTERRUPT_JOYPAD);
     }
 }
 
-void JoyPad::press_button(uint8_t bit) {
-    _joy_buttons &= ~(bit);
+void JoyPad::press_button(JoyReg bit) {
+    _joyp_state = _joypad & ~(0xFF & bit);
 }
 
-void JoyPad::release_button(uint8_t bit) {
-    _joy_buttons |= (bit);
+void JoyPad::release_button(JoyReg bit) {
+    _joyp_state = _joypad | (0xFF & bit);
 }
 
 uint8_t JoyPad::read() {
     uint8_t joy_ret = 0xC0;
+
     /* get selection bits */
-    joy_ret |= _joy_select;
+    joy_ret |= _joyp_select;
+
     /* action buttons selected */
-    if (!(_joy_select & (1 << 5))) {
-        joy_ret &= (_joy_buttons & 0x0F);
+    if (!(_joyp_select & (1 << 5))) {
+        joy_ret &= (_joypad & 0x0F);
     }
+
     /* direction buttons selected */
-    if (!(_joy_select & (1 << 4))) {
-        joy_ret &= ((_joy_buttons >> 4) & 0x0F);
+    if (!(_joyp_select & (1 << 4))) {
+        joy_ret &= ((_joypad >> 4) & 0x0F);
     }
     return joy_ret;
 }
 
 void JoyPad::write(uint8_t value) {
-    if ((_joy_buttons & 0x0F) < 15) {
-        _interrupt->request_interrupt(INTERRUPT_JOYPAD);
-    }
-    _joy_select = value & 0x30;
-    _interrupt->request_interrupt(INTERRUPT_JOYPAD);
+    _joyp_select = value & 0x30;
 }

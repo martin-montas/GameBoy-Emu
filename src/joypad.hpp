@@ -32,32 +32,30 @@ enum JoyReg {
 
 class IInterrupt;
 class JoyPad {
-    uint8_t     _joy_buttons;    /* main joypad register */
+    uint8_t     _joypad;         /* main joypad register */
     IInterrupt* _interrupt;      /* pointer to interrupt object */
     SDL*        _sdl;            /* pointer to sdl object */
+    uint8_t     _joyp_state;     /* distinguish between direction/other key type */
     uint8_t     _joyp_selection; /* distinguish between direction/other key type */
-    uint8_t     _joy_select;     /* holds bit 4-5 after a write by cpu */
+    uint8_t     _joyp_select;    /* holds bit 4-5 after a write by cpu */
     bool        l_bits_set;      /* checks lower bits for requesting interrupts */
-    uint8_t     _buttons;        /* uses the 4 first bits for the keys type */
 
   public:
     explicit JoyPad(SDL* sdl, IInterrupt* interrupt)
-        : _sdl(sdl), _joy_select(0), _joy_buttons(0xFF), _interrupt(interrupt),
-          l_bits_set(false) {};
-    void    release_button(uint8_t bit);
-    void    press_button(uint8_t bit);
+        : _sdl(sdl), _joyp_select(0), _joypad(0xFF), _interrupt(interrupt), l_bits_set(false) {};
+    void    release_button(JoyReg bit);
+    void    press_button(JoyReg bit);
     uint8_t read();
     void    write(uint8_t value);
     void    set_button();
     void    check_register();
     bool    is_dpad_on();
     bool    is_select_keys_on();
-
-    void check();
-    void set_select_buttons_bit();
-    void unset_select_buttons_bit();
-    void set_pad_bit();
-    void interrupt_handler();
+    void    check();
+    void    set_select_buttons_bit();
+    void    unset_select_buttons_bit();
+    void    set_pad_bit();
+    void    interrupt_handler();
 
     void unset_pad_bit();
 };

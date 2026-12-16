@@ -2,9 +2,7 @@
 ---
 
 - keep investigating about `DMA`
-- better implement joypad now
-
-
+- better implement `JOYPAD` now
 
 
 

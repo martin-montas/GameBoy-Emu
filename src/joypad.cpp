@@ -81,6 +81,7 @@ void JoyPad::release_button(JoyReg bit) {
 }
 
 uint8_t JoyPad::read() {
+
     uint8_t joy_ret = 0xC0;
 
     /* get selection bits */

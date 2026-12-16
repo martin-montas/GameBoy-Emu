@@ -86,7 +86,7 @@ uint8_t Bus::read8(uint16_t addr) {
         return 0xFF;
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr == 0xFF00) {
-            _joypad->read();
+            return _joypad->read();
         } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             return serial.read(addr);
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {
@@ -98,7 +98,7 @@ uint8_t Bus::read8(uint16_t addr) {
         } else if (addr == 0xFF44) {
             return _ppu->read_ly();
         } else if (addr == 0xFF00) {
-            return 0xFF;
+            return _joypad->read();
         } else if (addr == 0xFF46) {
             return _dma_data;
         } else {
@@ -136,13 +136,10 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         if (++_dma_count >= 0) {
             uint8_t dma_data;
             /* Transfer the data to oam*/
-            // OAM[_dma_count]   = read8(src_addr);
-
             for (int indx = 0; indx < 0x9f; indx++) {
                 uint16_t src_addr = (_dma_addr) + (indx & 0xFF);
                 OAM[indx]         = read8(src_addr);
             }
-
             /* Stop at 160 bytes transferred */
             if (_dma_count == 0x9f) {
                 _dma_flag  = 0;
@@ -179,7 +176,7 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr == 0xFF00) {
             _joypad->write(data);
-
+            return;
         } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             serial.write(addr, data);
             return;

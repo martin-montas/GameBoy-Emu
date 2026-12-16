@@ -3393,7 +3393,7 @@ void InstructionSet::execute(uint8_t opcode) {
         break;
     }
     case 0xFB: {
-        printf("EI\n");
+        // printf("EI\n");
         _cpu->ime_pending = true;
         _cpu->PC += 1;
         break;

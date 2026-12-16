@@ -40,7 +40,8 @@ class JoyPad {
     uint8_t     _buttons;        /* uses the 4 first bits for the keys type */
 
   public:
-    explicit JoyPad(SDL* sdl) : _sdl(sdl) {};
+    explicit JoyPad(SDL* sdl, IInterrupt* interrupt)
+        : _sdl(sdl), _joy_select(0), _joy_buttons(0xFF), _interrupt(interrupt) {};
     void    release_button(uint8_t bit);
     void    press_button(uint8_t bit);
     uint8_t read();

@@ -1,6 +1,12 @@
 # Project TODOs
 ---
+
 - keep investigating about `DMA`
+- better implement joypad now
+
+
+
+
 
 ### fix immediately
 ---

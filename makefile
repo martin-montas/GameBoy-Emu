@@ -8,7 +8,7 @@ COMMON_OBJS := main.o gameboy.o cpu.o instructions.o \
                extended-instructions.o bus.o MBC.o \
                MBC0.o timer.o serial.o ppu.o  sdl-utils.o joypad.o 
 
-GameBoy: $(COMMON_OBJS)
+gbemu: $(COMMON_OBJS)
 	$(CXX) $^ -g -o $@ $(LDFLAGS)
 
 # =====================================================
@@ -64,7 +64,7 @@ joypad.o: src/joypad.cpp src/joypad.hpp
 # =====================================================
 
 clean:
-	rm -f *.o GameBoy
+	rm -f *.o gbemu
 
 format:
 	find . \( -name "*.cpp" -o -name "*.hpp" \) | \

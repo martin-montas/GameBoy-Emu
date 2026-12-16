@@ -37,11 +37,13 @@ class JoyPad {
     SDL*        _sdl;            /* pointer to sdl object */
     uint8_t     _joyp_selection; /* distinguish between direction/other key type */
     uint8_t     _joy_select;     /* holds bit 4-5 after a write by cpu */
+    bool        l_bits_set;      /* checks lower bits for requesting interrupts */
     uint8_t     _buttons;        /* uses the 4 first bits for the keys type */
 
   public:
     explicit JoyPad(SDL* sdl, IInterrupt* interrupt)
-        : _sdl(sdl), _joy_select(0), _joy_buttons(0xFF), _interrupt(interrupt) {};
+        : _sdl(sdl), _joy_select(0), _joy_buttons(0xFF), _interrupt(interrupt),
+          l_bits_set(false) {};
     void    release_button(uint8_t bit);
     void    press_button(uint8_t bit);
     uint8_t read();
@@ -55,6 +57,8 @@ class JoyPad {
     void set_select_buttons_bit();
     void unset_select_buttons_bit();
     void set_pad_bit();
+    void interrupt_handler();
+
     void unset_pad_bit();
 };
 

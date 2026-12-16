@@ -64,9 +64,17 @@ void JoyPad::check() {
     }
 }
 
+void JoyPad::interrupt_handler() {
+    if ((_joy_buttons & 0xFF) == 15) {
+        l_bits_set = true;
+    } else if ((l_bits_set) && ((_joy_buttons & 0xFF) < 15)) {
+        l_bits_set = false;
+        _interrupt->request_interrupt(INTERRUPT_JOYPAD);
+    }
+}
+
 void JoyPad::press_button(uint8_t bit) {
     _joy_buttons &= ~(bit);
-    _interrupt->request_interrupt(INTERRUPT_JOYPAD);
 }
 
 void JoyPad::release_button(uint8_t bit) {
@@ -89,6 +97,9 @@ uint8_t JoyPad::read() {
 }
 
 void JoyPad::write(uint8_t value) {
+    if ((_joy_buttons & 0x0F) < 15) {
+        _interrupt->request_interrupt(INTERRUPT_JOYPAD);
+    }
     _joy_select = value & 0x30;
     _interrupt->request_interrupt(INTERRUPT_JOYPAD);
 }

@@ -4,7 +4,7 @@
 #include "ppu.hpp"
 #include <cstdio>
 #include <algorithm>
-#include <execution>
+// #include <execution>
 
 /*
  * @brief Handles hblank-related things like
@@ -378,6 +378,7 @@ void Ppu::dot_cycle(int t_cycle) {
                 _interrupt->request_interrupt(INTERRUPT_LCD);
             }
             if (LY == 144) {
+                // frame_ready = true;
                 wl_counter = 0;
                 _mode      = 1;
                 can_render = true;

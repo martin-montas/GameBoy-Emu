@@ -95,7 +95,7 @@ uint8_t Bus::read8(uint16_t addr) {
         } else if (addr == 0xFF44) {
             return _ppu->read_ly();
         } else if (addr == 0xFF00) {
-            return _joypad->read();
+            return 0xFF;
         } else if (addr == 0xFF46) {
             return _dma_data;
         } else {
@@ -111,10 +111,6 @@ uint8_t Bus::read8(uint16_t addr) {
         // exit(1);
     }
     return 0xFF;
-}
-
-void Bus::oam_write_handler(uint16_t addr, uint8_t data) {
-    OAM[addr - 0xFE00] = data;
 }
 
 void Bus::write8(uint16_t addr, uint8_t data) {
@@ -136,33 +132,24 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         /* If DMA in progress, wait 2 cycles before transferring */
         if (++_dma_count >= 0) {
             uint8_t dma_data;
+            /* Transfer the data to oam*/
+            // OAM[_dma_count]   = read8(src_addr);
+
+            for (int indx = 0; indx < 0x9f; indx++) {
+                uint16_t src_addr = (_dma_addr) + (indx & 0xFF);
+                OAM[indx]         = read8(src_addr);
+            }
+
             /* Stop at 160 bytes transferred */
-
-            uint16_t src_addr = (_dma_addr) + (_dma_count & 0xFF);
-            OAM[_dma_count]   = read8(src_addr);
-
-            // TODO: you are here
-            /* Transfer the data */
             if (_dma_count == 0x9f) {
                 _dma_flag  = 0;
                 _dma_count = -2;
             }
-            //    // printf("DMA Write %04x %04x %02x %d\n", addr, (_dma_addr & 0xff00) |
-            //    _dma_count,
-            //    // dma_data, _dma_count);
-            //    if (_mem[(addr >> 8) & 0xff]->bus() == _dma_bus) {
-            //        return;
-            //    }
-        } //
+            if (addr == _dma_bus) {
+                return;
+            }
+        }
     }
-    //    /* Do actual write */
-    //    _mem[(addr >> 8) & 0xff]->write(data, addr);
-    //    if (_mem[(addr >> 8) & 0xff]->bus() == 0) {
-    //        prev_bus = data;
-    //    } else {
-    //        prev_bus = 0xff;
-    //    }
-    //
     if (addr < 0x8000) {
         return;
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
@@ -181,6 +168,7 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         WRAM[addr - 0x2000] = data;
         return;
     } else if (addr >= 0xFE00 && addr <= 0xFE9F) {
+        std::cout << " written to oam at " << addr << std::endl;
         OAM[addr - 0xFE00] = data;
         return;
     } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
@@ -201,7 +189,14 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         } // DMA transfer
         else if (addr == 0xFF46) {
             std::cout << "it was written" << std::endl;
-            dma_write(data);
+            // dma_write(data);
+            if (addr == 0xFF46) {
+                uint16_t src = data << 8;
+                for (uint16_t i = 0; i < 160; i++) {
+                    uint8_t byte = read8(src + i);
+                    OAM[i]       = byte;
+                }
+            }
             return;
         } else {
             this->IO_REGISTERS[addr - 0xFF00] = data;
@@ -231,7 +226,8 @@ void Bus::dma_write(uint8_t data) {
         data &= 0xdf;
     }
     _dma_addr = ((uint16_t)data) << 8;
-    _dma_bus  = data;
+
+    _dma_bus = data;
     if (!_dma_flag) {
         _dma_flag  = true;
         _dma_count = -2;
@@ -240,3 +236,7 @@ void Bus::dma_write(uint8_t data) {
         _dma_count = -1;
     }
 }
+
+// void Bus::dma_step(uint8_t data) {
+//     //
+// }

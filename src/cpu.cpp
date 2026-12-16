@@ -3,9 +3,7 @@
 // Author: Martin Montas, martinmontas1@gmail.com
 //
 #include "cpu.hpp"
-
 #include <stdint.h>
-#include <vector>
 
 const double   cyclesPerMicrosecond = 4.194304;
 const uint32_t timeSlice            = 1000;

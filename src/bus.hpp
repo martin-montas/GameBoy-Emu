@@ -110,8 +110,6 @@ class Bus : public SystemBus {
     void     write16(uint16_t addr, uint16_t data);
 
     void dma_write(uint8_t data);
-
-    void oam_write_handler(uint16_t addr, uint8_t data);
     /*
      * @brief: The follow methods are  setters and getters
      * for the interrupt registers: currently not implemented.

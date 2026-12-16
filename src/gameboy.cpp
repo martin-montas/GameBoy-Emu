@@ -2,12 +2,10 @@
 // All components of this software are licensed under the GNU License.
 // Author: Martin Montas, martinmontas1@gmail.com
 //
-#include <cstdio>
 #include <stdint.h>
 #include "gameboy.hpp"
 #include "cpu.hpp"
 #include "joypad.hpp"
-#include "dma.hpp"
 
 void GameBoy::run() {
     _sdl->init();
@@ -91,10 +89,8 @@ void GameBoy::run() {
         }
         int current_cycle;
 
-        /* returns dma t cycles */
         if (_bus->_dma_flag) {
             current_cycle = 4;
-            _bus->dma_step();
         } else {
             current_cycle = _cpu->step();
         }

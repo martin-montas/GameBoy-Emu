@@ -1,6 +1,5 @@
 # Project TODOs
 ---
-- make `dma` be handled inside bus objects. doing this you could prevent cpu to only access HRAM
 - keep investigating about `DMA`
 
 ### fix immediately

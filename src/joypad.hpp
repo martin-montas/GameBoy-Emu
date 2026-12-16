@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <stdint.h>
 #include "interface-interrupt.hpp"
+#include "./sdl-utils.hpp"
 
 // $FF00
 // Bit 5 = P15 = select button group
@@ -18,31 +19,42 @@
 // Bit 0 = Right / A
 
 enum JoyReg {
-    SELECT_BUTTONS    = (1 << 5), /* for parsing the button bit */
-    SELECT_D_PAD      = (1 << 4), /* for parsing the directions */
-    BUTTON_START_DOWN = (1 << 3), /* selects Down/Start Button */
-    BUTTON_SELECT_UP  = (1 << 2), /* selects Up/Select Button */
-    BUTTON_B_LEFT     = (1 << 1), /* selects Left/B Button */
-    BUTTON_A_RIGHT    = (1 << 0), /* selects Right/A Button */
+    JOYPAD_A      = (1 << 0),
+    JOYPAD_B      = (1 << 1),
+    JOYPAD_SELECT = (1 << 2),
+    JOYPAD_START  = (1 << 3),
+
+    JOYPAD_RIGHT = (1 << 4),
+    JOYPAD_LEFT  = (1 << 5),
+    JOYPAD_UP    = (1 << 6),
+    JOYPAD_DOWN  = (1 << 7),
 };
 
 class IInterrupt;
 class JoyPad {
     uint8_t     _joy_buttons;    /* main joypad register */
     IInterrupt* _interrupt;      /* pointer to interrupt object */
+    SDL*        _sdl;            /* pointer to sdl object */
     uint8_t     _joyp_selection; /* distinguish between direction/other key type */
+    uint8_t     _joy_select;     /* holds bit 4-5 after a write by cpu */
     uint8_t     _buttons;        /* uses the 4 first bits for the keys type */
 
   public:
-    explicit JoyPad() : _joy_buttons(0) {};
+    explicit JoyPad(SDL* sdl) : _sdl(sdl) {};
     void    release_button(uint8_t bit);
     void    press_button(uint8_t bit);
     uint8_t read();
-    uint8_t write(uint8_t value);
+    void    write(uint8_t value);
     void    set_button();
     void    check_register();
     bool    is_dpad_on();
     bool    is_select_keys_on();
+
+    void check();
+    void set_select_buttons_bit();
+    void unset_select_buttons_bit();
+    void set_pad_bit();
+    void unset_pad_bit();
 };
 
 #endif // !JOYPAD_HPP_

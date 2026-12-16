@@ -10,90 +10,10 @@
 void GameBoy::run() {
     _sdl->init();
     while (_sdl->display_running) {
-        while (SDL_PollEvent(&_sdl->event)) {
-            switch (_sdl->event.type) {
-            case SDL_QUIT:
-                _sdl->display_running = false;
-                break;
 
-            case SDL_KEYDOWN:
-                switch (_sdl->event.key.keysym.sym) {
-                case SDLK_x:
-                    _joypad->press_button(0);
-                    break;
+        _joypad->check();
 
-                case SDLK_z:
-                    _joypad->press_button(1);
-                    break;
-
-                case SDLK_RETURN:
-                    _joypad->press_button(3);
-                    break;
-
-                case SDLK_RSHIFT:
-                    _joypad->press_button(2);
-                    break;
-
-                case SDLK_UP:
-                    _joypad->press_button(2);
-                    break;
-
-                case SDLK_RIGHT:
-                    _joypad->press_button(0);
-                    break;
-                case SDLK_LEFT:
-                    _joypad->press_button(1);
-                    break;
-
-                case SDLK_DOWN:
-                    _joypad->press_button(3);
-                    break;
-                }
-                break;
-
-            case SDL_KEYUP:
-                switch (_sdl->event.key.keysym.sym) {
-                case SDLK_x:
-                    _joypad->release_button(0);
-                    break;
-
-                case SDLK_z:
-                    _joypad->release_button(1);
-                    break;
-
-                case SDLK_RETURN:
-                    _joypad->release_button(3);
-                    break;
-
-                case SDLK_RSHIFT:
-                    _joypad->release_button(2);
-                    break;
-
-                case SDLK_UP:
-                    _joypad->release_button(2);
-                    break;
-
-                case SDLK_RIGHT:
-                    _joypad->release_button(0);
-                    break;
-                case SDLK_LEFT:
-                    _joypad->release_button(1);
-                    break;
-
-                case SDLK_DOWN:
-                    _joypad->release_button(3);
-                    break;
-                }
-                break;
-            }
-        }
-        int current_cycle;
-
-        if (_bus->_dma_flag) {
-            current_cycle = 4;
-        } else {
-            current_cycle = _cpu->step();
-        }
+        int current_cycle = _cpu->step();
 
         /* checks for pending ime */
         if (_cpu->ime_pending) {

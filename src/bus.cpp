@@ -48,7 +48,7 @@ uint16_t Bus::read16(uint16_t addr) {
     return (high_byte << 8) | low_byte;
 }
 
-int _dma_count = -2;
+// int _dma_count = -2;
 
 uint8_t Bus::read8(uint16_t addr) {
     // 0000-00FF  Boot ROM (while enabled)
@@ -64,9 +64,10 @@ uint8_t Bus::read8(uint16_t addr) {
     // FF00-FF7F  I/O registers
     // FF80-FFFE  HRAM
     // FFFF       IE register
-    if (_dma_flag) {
-        // _dma->read();
-    }
+
+    // if (_dma_flag) {
+    //     // _dma->read();
+    // }
 
     if (addr < 0x8000) {
         return this->romData[addr];
@@ -84,7 +85,9 @@ uint8_t Bus::read8(uint16_t addr) {
     } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
         return 0xFF;
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
-        if (addr >= 0xFF01 && addr <= 0xFF02) {
+        if (addr == 0xFF00) {
+            _joypad->read();
+        } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             return serial.read(addr);
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {
             return _timer->read(addr);
@@ -174,7 +177,10 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {
         return; // unused
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
-        if (addr >= 0xFF01 && addr <= 0xFF02) {
+        if (addr == 0xFF00) {
+            _joypad->write(data);
+
+        } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             serial.write(addr, data);
             return;
         } else if (addr >= 0xFF04 && addr <= 0xFF07) {

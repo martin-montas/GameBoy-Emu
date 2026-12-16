@@ -77,7 +77,7 @@ void InstructionSet::post_boot_state() {
 
     _bus->write8(0xFF4A, 0x00); // WY
     _bus->write8(0xFF4B, 0x00); // WX
-    _bus->write8(0xFF00, 0x0F); // joypad
+    _bus->write8(0xFF00, 0xCF); // joypad
 }
 
 void InstructionSet::ldr(uint16_t& reg) {

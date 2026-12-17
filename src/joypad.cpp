@@ -9,12 +9,16 @@ void JoyPad::check() {
         switch (_sdl->event.type) {
         case SDL_QUIT:
             _sdl->display_running = false;
+            exit(0);
             break;
         case SDL_KEYDOWN:
             if (_sdl->event.key.repeat) {
                 break;
             }
             switch (_sdl->event.key.keysym.sym) {
+            case SDLK_ESCAPE:
+                _sdl->display_running = false;
+                break;
             case SDLK_x:
                 press_button(JOYPAD_B);
                 break;
@@ -63,17 +67,8 @@ void JoyPad::check() {
                 release_button(JOYPAD_DOWN);
                 break;
             }
+            break;
         }
-    }
-}
-
-void JoyPad::press_button(JoyReg bit) {
-    uint8_t prev = read() & 0x0F;
-    _joyp_state &= ~(0xFF & bit);
-    uint8_t curr = read() & 0x0F;
-
-    if ((prev & ~curr) != 0) {
-        _interrupt->request_interrupt(INTERRUPT_JOYPAD);
     }
 }
 
@@ -85,7 +80,7 @@ uint8_t JoyPad::read() {
     uint8_t value = 0xCF;
     value |= _select_bits;
     if ((_select_bits & 0x10) == 0) {
-        value &= (0xF0 | (_joyp_state & 0x0F));
+        value |= (_joyp_state);
     }
     if ((_select_bits & 0x20) == 0) {
         value &= (0xF0 | (_joyp_state >> 4));
@@ -93,11 +88,19 @@ uint8_t JoyPad::read() {
     return value;
 }
 
+void JoyPad::press_button(JoyReg bit) {
+    uint8_t prev = read() & 0x0F;
+    _joyp_state &= ~(0xFF & bit);
+    uint8_t curr = read() & 0x0F;
+    if ((prev & ~curr) != 0) {
+        _interrupt->request_interrupt(INTERRUPT_JOYPAD);
+    }
+}
+
 void JoyPad::write(uint8_t value) {
     uint8_t prev = read() & 0x0F;
     _select_bits = value & 0x30;
     uint8_t curr = read() & 0x0F;
-
     if ((prev & ~curr) != 0) {
         _interrupt->request_interrupt(INTERRUPT_JOYPAD);
     }

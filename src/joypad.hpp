@@ -28,7 +28,6 @@ enum JoyReg {
     JOYPAD_UP    = (1 << 6),
     JOYPAD_DOWN  = (1 << 7),
 };
-
 class IInterrupt;
 class JoyPad {
     IInterrupt* _interrupt;      /* pointer to interrupt object */

@@ -113,7 +113,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         WRAM[addr - 0x2000] = data;
         return;
     } else if (addr >= 0xFE00 && addr <= 0xFE9F) {
-        std::cout << " written to oam at " << addr << std::endl;
         OAM[addr - 0xFE00] = data;
         return;
     } else if (addr >= 0xFEA0 && addr <= 0xFEFF) {

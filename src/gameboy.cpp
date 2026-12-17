@@ -28,15 +28,15 @@ void GameBoy::run() {
 }
 
 void GameBoy::execute_frame() {
-    while (cycle_count < T_CYCLES_PER_FRAME) {
+    for (int i = 0; i < T_CYCLES_PER_FRAME; i++) {
         single_frame();
     }
-    cycle_count -= T_CYCLES_PER_FRAME;
+    // cycle_count -= T_CYCLES_PER_FRAME;
 }
 
 void GameBoy::single_frame() {
     int current_cycle = _cpu->step();
-    cycle_count += current_cycle;
+    // cycle_count += current_cycle;
     _joypad->check();
     /* checks for pending ime */
     if (_cpu->ime_pending) {

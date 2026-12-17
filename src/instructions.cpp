@@ -34,13 +34,13 @@ void InstructionSet::post_boot_state() {
 
     _cpu->_ime = 0;
 
-    _bus->write8(0xFF0F, 0x00); // IF
+    _bus->write8(0xFF0F, 0xE1); // IF
     _bus->write8(0xFFFF, 0x00); // IE
 
-    _bus->write8(0xFF04, 0x00); // DIV
+    _bus->write8(0xFF04, 0xAB); // DIV
     _bus->write8(0xFF05, 0x00); // TIMA
     _bus->write8(0xFF06, 0x00); // TMA
-    _bus->write8(0xFF07, 0x00); // TAC
+    _bus->write8(0xFF07, 0xF8); // TAC
 
     _bus->write8(0xFF01, 0x00);
     _bus->write8(0xFF02, 0x7E);
@@ -70,6 +70,7 @@ void InstructionSet::post_boot_state() {
     _bus->write8(0xFF43, 0x00); // SCX
     _bus->write8(0xFF44, 0x00); // LY
     _bus->write8(0xFF45, 0x00); // LYC
+    _bus->write8(0xFF46, 0x00); // DMA
 
     _bus->write8(0xFF47, 0xFC); // BGP
     _bus->write8(0xFF48, 0xFF); // OBP0

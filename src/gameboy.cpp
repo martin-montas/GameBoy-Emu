@@ -16,6 +16,7 @@ void GameBoy::run() {
     _sdl->init();
     const Uint64 frequency = SDL_GetPerformanceFrequency();
     while (_sdl->display_running) {
+
         Uint64 start = SDL_GetPerformanceCounter();
         execute_frame();
         Uint64 end       = SDL_GetPerformanceCounter();
@@ -28,17 +29,16 @@ void GameBoy::run() {
 }
 
 void GameBoy::execute_frame() {
-    for (int i = 0; i < T_CYCLES_PER_FRAME; i++) {
+    while (cycle_count < T_CYCLES_PER_FRAME) {
         single_frame();
     }
-    // cycle_count -= T_CYCLES_PER_FRAME;
+    cycle_count -= T_CYCLES_PER_FRAME;
 }
 
 void GameBoy::single_frame() {
     int current_cycle = _cpu->step();
-    // cycle_count += current_cycle;
+    cycle_count += current_cycle;
     _joypad->check();
-    /* checks for pending ime */
     if (_cpu->ime_pending) {
         _cpu->_ime        = 1;
         _cpu->ime_pending = false;

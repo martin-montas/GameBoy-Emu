@@ -4,6 +4,8 @@
 
 #include "joypad.hpp"
 
+uint8_t _select_bits;
+
 void JoyPad::check() {
     while (SDL_PollEvent(&_sdl->event)) {
         switch (_sdl->event.type) {
@@ -73,31 +75,20 @@ void JoyPad::interrupt_handler() {
 }
 
 void JoyPad::press_button(JoyReg bit) {
-    _joyp_state = _joypad & ~(0xFF & bit);
+    _joyp_state &= ~(0xFF & bit);
 }
 
 void JoyPad::release_button(JoyReg bit) {
-    _joyp_state = _joypad | (0xFF & bit);
+    _joyp_state |= (0xFF & bit);
 }
 
 uint8_t JoyPad::read() {
-    uint8_t joy_ret = 0xC0;
-
-    /* get selection bits */
-    joy_ret |= _joyp_select;
-
-    /* action buttons selected */
-    if (!(_joyp_select & (1 << 5))) {
-        joy_ret &= (_joypad & 0x0F);
-    }
-
-    /* direction buttons selected */
-    if (!(_joyp_select & (1 << 4))) {
-        joy_ret &= ((_joypad >> 4) & 0x0F);
-    }
-    return joy_ret;
+    uint8_t value = 0xCF;
+    value |= (_select_bits & 0x30);
+    value &= (0xF0 | _button_state);
+    return value;
 }
 
 void JoyPad::write(uint8_t value) {
-    _joyp_state = value & 0x30;
+    _select_bits = value & 0x30;
 }

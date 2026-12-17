@@ -17,7 +17,6 @@
 // Bit 2 = Up   / Select
 // Bit 1 = Left / B
 // Bit 0 = Right / A
-
 enum JoyReg {
     JOYPAD_A      = (1 << 0),
     JOYPAD_B      = (1 << 1),
@@ -38,7 +37,8 @@ class JoyPad {
     uint8_t     _joyp_state;     /* distinguish between direction/other key type */
     uint8_t     _joyp_selection; /* distinguish between direction/other key type */
     uint8_t     _joyp_select;    /* holds bit 4-5 after a write by cpu */
-    bool        l_bits_set;      /* checks lower bits for requesting interrupts */
+    uint8_t     _dpad_state;
+    uint8_t     _button_state;
 
   public:
     explicit JoyPad(SDL* sdl, IInterrupt* interrupt)

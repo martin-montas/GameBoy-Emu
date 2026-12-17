@@ -7,87 +7,25 @@
 #include "cpu.hpp"
 #include "joypad.hpp"
 
-#define GB_SINGLE_FRAME 70224
+#define T_CYCLES_PER_FRAME 70224
 
-int cycle_amount = 0;
+int cycle_amount  = 0;
+int current_cycle = 0;
 
-// #define GB_CPU_HZ       4194304
-// #define GB_SINGLE_FRAME 70224
-//
-// void GameBoy::run() {
-//     _sdl->init();
-//
-//     // SDL performance counter frequency
-//     const double frequency =
-//         static_cast<double>(SDL_GetPerformanceFrequency());
-//
-//     // How many SDL counter ticks one Game Boy frame takes
-//     const double frame_ticks =
-//         frequency * GB_SINGLE_FRAME / GB_CPU_HZ;
-//
-//     // Next frame deadline
-//     double next_frame =
-//         static_cast<double>(SDL_GetPerformanceCounter());
-//
-//     int cycle_count = 0;
-//
-//     while (_sdl->display_running) {
-//
-//         // Execute instructions until one frame's cycles are accumulated
-//         while (cycle_count < GB_SINGLE_FRAME) {
-//
-//             // Handle SDL events
-//             _joypad->check();
-//
-//             // Execute CPU instruction
-//             int current_cycle = _cpu->step();
-//
-//             if (current_cycle > 0) {
-//                 cycle_count += current_cycle;
-//
-//                 // Advance hardware
-//                 _timer->tick(current_cycle);
-//                 _ppu->dot_cycle(current_cycle);
-//                 _dma->tick(current_cycle);
-//             }
-//         }
-//
-//         // Present the completed frame
-//         _sdl->render();
-//
-//         // Preserve excess cycles for the next frame
-//         cycle_count -= GB_SINGLE_FRAME;
-//
-//         // Advance the frame deadline
-//         next_frame += frame_ticks;
-//
-//         // Synchronize with real time
-//         double now = static_cast<double>(
-//             SDL_GetPerformanceCounter()
-//         );
-//
-//         if (next_frame > now) {
-//             double remaining_ms =
-//                 (next_frame - now) * 1000.0 / frequency;
-//
-//             SDL_Delay(static_cast<Uint32>(remaining_ms));
-//         }
-//     }
-// }
-
-int  current_cycle = 0;
 void GameBoy::run() {
+    run_frame();
+}
+void GameBoy::run_frame() {
     _sdl->init();
+    while (cycle_count <= T_CYCLES_PER_FRAME) {
+        single_frame();
+    }
+}
+
+void GameBoy::single_frame() {
     while ((_sdl->display_running)) {
         current_cycle = _cpu->step();
-        cycle_amount += current_cycle;
-
-        if (cycle_amount >= GB_SINGLE_FRAME) {
-
-            /* cync frame */
-            cycle_amount -= GB_SINGLE_FRAME;
-            // TODO
-        }
+        cycle_count += current_cycle;
 
         _joypad->check();
 

@@ -57,7 +57,8 @@ class GameBoy {
 
         emulationRunning = true;
     }
-
     void run();
+    void single_frame();
+    void run_frame();
 };
 #endif // SRC_GAME_BOY_HPP_

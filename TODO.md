@@ -2,10 +2,40 @@
 ---
 
 - better implement `JOYPAD` now
-
 ---
 
+
+```c
+const double TARGET_FPS = 60.0;
+const double FRAME_TIME = 1.0 / TARGET_FPS;
+
+Uint64 frequency = SDL_GetPerformanceFrequency();
+Uint64 last_time = SDL_GetPerformanceCounter();
+
+double accumulator = 0.0;
+
+while (running) {
+    Uint64 current_time = SDL_GetPerformanceCounter();
+    double delta_time =
+        (double)(current_time - last_time) / frequency;
+    last_time = current_time;
+    accumulator += delta_time;
+    while (accumulator >= FRAME_TIME) {
+        update();
+        accumulator -= FRAME_TIME;
+    }
+    render();
+}
+
+
+
+
+
 ```
+
+
+
+---
 Alright, so what you have is an instruction stepped CPU that returns T cycles. In your emulator frame loop, you probably 
 take the returned value from cpu.step() and use it to step things like the PPU, assuming that you PPU is dot stepped 
 (1 T cycle = 1 PPU dot).
@@ -21,13 +51,13 @@ couple T-cycles. This extra work that your CPU did on this frame has to be subtr
 keep your whole system running in real time instead of slowly fast forwarding your GameBoy compared to the real hardware or a 
 well timed emulator, relative to the host.
 
-That whole frame loop is typically wrapped in another function, let's call it executeFrame(), that is called 60 times per 
+That whole frame loop is typically wrapped in another function, let's call it `executeFrame()`, that is called 60 times per 
 second for 60 FPS. To make sure that you do this, you need to sync the emulated system to 60fps by waiting out the remaining 
 1/60th period after returning from that function. The easiest thing to do is to sync to wall clock time, where you take the 
 current millis before and after the function call and then you sleep the thread for 16.6ms minus the difference. More 
 advanced techniques involve syncing to video (VSYNC) or syncing to audio.
 
-After that executeFrame() function returns, the host system pulls the generated audio sample frame from the core and 
+After that `executeFrame()` function returns, the host system pulls the generated audio sample frame from the core and 
 pushes it to the audio line to keep it nice and fed, and updates the visible frame buffer with new data sent by the core. 
 
 In the particular case of the GameBoy, where the PPU can be turned on and off at any moment, this means that emulated 

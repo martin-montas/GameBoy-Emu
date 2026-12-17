@@ -59,6 +59,6 @@ class GameBoy {
     }
     void run();
     void single_frame();
-    void run_frame();
+    void execute_frame();
 };
 #endif // SRC_GAME_BOY_HPP_

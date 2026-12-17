@@ -120,7 +120,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
     } else if (addr >= 0xFF00 && addr <= 0xFF7F) {
         if (addr == 0xFF00) {
             _joypad->write(data);
-            IO_REGISTERS[addr - 0xFF00] = data;
             return;
         } else if (addr >= 0xFF01 && addr <= 0xFF02) {
             serial.write(addr, data);

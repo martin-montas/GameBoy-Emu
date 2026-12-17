@@ -31,7 +31,6 @@ enum JoyReg {
 
 class IInterrupt;
 class JoyPad {
-    uint8_t     _joypad;         /* main joypad register */
     IInterrupt* _interrupt;      /* pointer to interrupt object */
     SDL*        _sdl;            /* pointer to sdl object */
     uint8_t     _joyp_state;     /* distinguish between direction/other key type */
@@ -39,10 +38,12 @@ class JoyPad {
     uint8_t     _joyp_select;    /* holds bit 4-5 after a write by cpu */
     uint8_t     _dpad_state;
     uint8_t     _button_state;
+    uint8_t     _select_bits;
 
   public:
     explicit JoyPad(SDL* sdl, IInterrupt* interrupt)
-        : _sdl(sdl), _joyp_select(0), _joypad(0xFF), _interrupt(interrupt), l_bits_set(false) {};
+        : _sdl(sdl), _joyp_select(0), _joyp_state(0xFF), _select_bits(0x30),
+          _interrupt(interrupt) {};
     void    release_button(JoyReg bit);
     void    press_button(JoyReg bit);
     uint8_t read();

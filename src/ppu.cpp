@@ -72,10 +72,7 @@ void Ppu::update_obj_framebuff() {
 
     LCDC         = _bus->read8(0xFF40);
     int obj_mode = (LCDC & FLAG_OBJ_SIZE);
-    // std::stable_sort(objs.begin(), objs.begin() + sprite_index,
-    //                  [](const OBJ& a, const OBJ& b) { return a.X < b.X; });
-
-    std::sort(objs.begin(), objs.end(), [](const OBJ& a, const OBJ& b) {
+    std::sort(objs.begin(), objs.begin() + obj_size, [](const OBJ& a, const OBJ& b) {
         if (a.X == b.X)
             return a.oam_index < b.oam_index;
         return a.X < b.X;
@@ -382,7 +379,7 @@ void Ppu::dot_cycle(int t_cycle) {
                 wl_counter = 0;
                 _mode      = 1;
                 can_render = true;
-                LY         = 0;
+                _interrupt->request_interrupt(INTERRUPT_VBLANK);
             } else {
                 _mode = 2;
                 switch_mode(2);

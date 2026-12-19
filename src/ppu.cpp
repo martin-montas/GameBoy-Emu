@@ -379,6 +379,7 @@ void Ppu::dot_cycle(int t_cycle) {
                 wl_counter = 0;
                 _mode      = 1;
                 can_render = true;
+                // LY -= 144;
                 _interrupt->request_interrupt(INTERRUPT_VBLANK);
             } else {
                 _mode = 2;

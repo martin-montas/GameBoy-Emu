@@ -77,13 +77,13 @@ void JoyPad::release_button(JoyReg bit) {
 }
 
 uint8_t JoyPad::read() {
-    uint8_t value = 0xCF;
+    uint8_t value = 0xC0;
     value |= _select_bits;
     if ((_select_bits & 0x10) == 0) {
-        value |= (_joyp_state);
+        value |= ((_joyp_state >> 4) & 0xF);
     }
     if ((_select_bits & 0x20) == 0) {
-        value &= (0xF0 | (_joyp_state >> 4));
+        value |= (_joyp_state & 0xF);
     }
     return value;
 }

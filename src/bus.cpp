@@ -135,7 +135,6 @@ void Bus::write8(uint16_t addr, uint8_t data) {
             return;
         } // DMA transfer
         else if (addr == 0xFF46) {
-            std::cout << "it was written" << std::endl;
             // dma_write(data);
             if (addr == 0xFF46) {
                 uint16_t src = data << 8;

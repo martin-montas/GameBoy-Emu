@@ -10,24 +10,24 @@
 #include "timer.hpp"
 
 #include <fstream>
-#include <iostream>
 #include <stdint.h>
 #include <stdio.h>
 #include <string>
 #include <vector>
 
-// void Bus::check_rom_type() {
-//   uint8_t type = romData[0x0147];
-//   switch (type) {
-//   case 0x00:
-//   case 0x01:
-//     // More cases should be defined here.
-//     mbc = std::make_unique<MBC0>(romData);
-//     break;
-//   default:
-//     throw std::runtime_error("Unsupported cartridge");
-//   }
-// }
+void Bus::check_rom_type() {
+    uint8_t type = romData[0x0147];
+
+    switch (type) {
+    case 0x00:
+    case 0x01:
+        // More cases should be defined here.
+        // mbc = std::make_unique<MBC0>(romData);
+        break;
+    default:
+        throw std::runtime_error("Unsupported cartridge");
+    }
+}
 
 void Bus::load_rom(const std::string& filename) {
     std::ifstream     file(filename, std::ios::binary);

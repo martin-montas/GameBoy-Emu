@@ -6,17 +6,20 @@
 #define SRC_CARTRIDGE_HPP_
 
 #include <stdint.h>
+#include <cstddef>
 
-class Cartridge_bank {
+class Cartridge {
   protected:
     uint8_t* _data;
     size_t   _size;
     uint32_t _bank;     /* current RAM bank  */
     uint32_t _mask;     /* current RAM bank  */
     uint32_t _ram_bank; /* current RAM bank  */
+    bool     _has_ram;  /* checks MBC has RAM */
+
   public:
-    explicit Cartridge_bank(uint8_t* data, size_t size)
-        : _data(data), _size(size), _bank(0x4000), _ram_bank(0), _ram(NULL) {
+    explicit Cartridge(uint8_t* data, std::size_t size)
+        : _data(data), _size(size), _bank(0x4000), _ram_bank(0) {
         _mask = (uint32_t)size - 1;
     }
 };

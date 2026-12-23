@@ -5,7 +5,7 @@
 #ifndef SRC_BUS_HPP_
 #define SRC_BUS_HPP_
 
-#include "MBC.hpp"
+#include "cartridge.hpp"
 #include "serial.hpp"
 #include "system-bus.hpp"
 #include "ppu.hpp"
@@ -48,7 +48,7 @@ class Bus : public SystemBus {
     uint8_t _joyp_section;    /* tracks the select type of keys */
     uint8_t _current_buttons; /* holds the keys state */
 
-    std::unique_ptr<MBC> mbc;
+    // std::unique_ptr<MBC> mbc;
 
     /*
      * @brief: Based on the 0x147 byte of the rom

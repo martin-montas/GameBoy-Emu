@@ -6,7 +6,6 @@
 
 #include <stdio.h>
 #include <stdint.h>
-#include <vector>
 #include "bus.hpp"
 #include "interface-interrupt.hpp"
 #include "sdl-utils.hpp"

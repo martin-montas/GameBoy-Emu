@@ -5,8 +5,9 @@ CXXFLAGS := -g -std=c++20
 LDFLAGS := -lSDL2
 
 COMMON_OBJS := main.o gameboy.o cpu.o instructions.o \
-               extended-instructions.o bus.o MBC.o \
-               MBC0.o timer.o serial.o ppu.o  sdl-utils.o joypad.o 
+               extended-instructions.o bus.o \
+               MBC1.o timer.o serial.o ppu.o  sdl-utils.o joypad.o  \
+
 
 gbemu: $(COMMON_OBJS)
 	$(CXX) $^ -g -o $@ $(LDFLAGS)
@@ -32,10 +33,7 @@ extended-instructions.o: src/extended-instructions.cpp src/instructions.hpp
 bus.o: src/bus.cpp src/bus.hpp
 	$(CXX) -c $< $(CXXFLAGS)
 
-MBC.o: src/MBC.cpp src/MBC.hpp
-	$(CXX) -c $< $(CXXFLAGS)
-
-MBC0.o: src/MBC0.cpp src/MBC0.hpp
+MBC1.o: src/MBC1.cpp src/MBC1.hpp
 	$(CXX) -c $< $(CXXFLAGS)
 
 timer.o: src/timer.cpp src/timer.hpp

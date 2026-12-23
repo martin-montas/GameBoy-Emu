@@ -60,5 +60,16 @@ class GameBoy {
     void run();
     void single_frame();
     void execute_frame();
+
+    ~GameBoy() {
+        free(_joypad);
+        free(_sdl);
+        free(_interrupt);
+        free(_bus);
+        free(_cpu);
+        free(_ppu);
+        free(_serial);
+        free(_timer);
+    }
 };
 #endif // SRC_GAME_BOY_HPP_

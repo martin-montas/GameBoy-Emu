@@ -101,7 +101,10 @@ uint8_t Bus::read8(uint16_t addr) {
 }
 
 void Bus::write8(uint16_t addr, uint8_t data) {
-    if (addr < 0x8000) {
+
+    if (addr <=) {
+
+    } else if (addr < 0x8000) {
         return;
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
         VRAM[addr - 0x8000] = data;

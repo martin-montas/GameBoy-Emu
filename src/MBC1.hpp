@@ -10,12 +10,18 @@ class MBC1 : public Cartridge {
     std::vector<uint8_t> _rom;          /* rom data */
     uint8_t              _bank_low;     /* the 5 bits long register */
     uint8_t              _bank_high;    /* the 2 bits long register */
+    uint8_t              _ramg;         /* the ram register */
     bool                 _banking_mode; /* displays the 2 mode of banking: bool */
+    size_t               _ram_size;
+
   public:
     bool _has_ram; /* whether MBC has ram */
 
     inline MBC1(std::vector<uint8_t> rom)
-        : _rom(rom), _has_ram(false), _bank_low(0x01), _bank_high(0x00) {}
+        : _rom(rom), _has_ram(false), _bank_low(0x01), _bank_high(0x00), _banking_mode(0) {
+        //
+        size_t _ram_size = ram_size();
+    }
 
     /*
      * @brief: this read function returns data.
@@ -27,8 +33,6 @@ class MBC1 : public Cartridge {
     uint8_t read(uint16_t addr) override;
     /*
      * @brief: this are mainly for registers writes
-     * because MBC1 doesn't have RAM therefore
-     * only write to registers.
      *
      * @param[1]: data to be written.
      * @param[2]: address to be use for writing.

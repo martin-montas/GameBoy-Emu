@@ -6,6 +6,9 @@
 // #include "MBC.hpp"
 // #include "MBC0.hpp"
 #include "serial.hpp"
+#include "serial.hpp"
+#include "cartridge.hpp"
+#include "MBC1.hpp"
 #include "ppu.hpp"
 #include "timer.hpp"
 
@@ -17,12 +20,13 @@
 
 void Bus::check_rom_type() {
     uint8_t type = romData[0x0147];
-
     switch (type) {
     case 0x00:
+        // FIXME: write MBC0 here
+        // _cart = new MBC0(romData);
+        break;
     case 0x01:
-        // More cases should be defined here.
-        // mbc = std::make_unique<MBC0>(romData);
+        _cart = new MBC1(romData);
         break;
     default:
         throw std::runtime_error("Unsupported cartridge");
@@ -49,12 +53,14 @@ uint16_t Bus::read16(uint16_t addr) {
 }
 
 uint8_t Bus::read8(uint16_t addr) {
-    if (addr < 0x8000) {
-        return this->romData[addr];
+    if (addr >= 0x0000 && addr <= 0x3FFF) {
+        return _cart->read(addr);
+    } else if (addr < 0x8000) {
+        return _cart->read(addr);
     } else if (addr >= 0x8000 && addr <= 0x9FFF) {
         return VRAM[addr - 0x8000];
     } else if (addr >= 0xA000 && addr <= 0xBFFF) {
-        return EXTERNAL_RAM[addr - 0xA000]; // this should also go to mbc
+        // return EXTERNAL_RAM[addr - 0xA000]; // this should also go to mbc
     } else if (addr >= 0xC000 && addr <= 0xDFFF) {
         return WRAM[addr - 0xC000];
     } else if (addr >= 0xE000 && addr <= 0xFDFF) {
@@ -101,7 +107,7 @@ void Bus::write8(uint16_t addr, uint8_t data) {
         VRAM[addr - 0x8000] = data;
         return;
     } else if (addr >= 0xA000 && addr <= 0xBFFF) {
-        EXTERNAL_RAM[addr - 0xA000] = data;
+        _cart->write(addr, data);
         return;
     }
     if (addr >= 0xC000 && addr <= 0xDFFF) {

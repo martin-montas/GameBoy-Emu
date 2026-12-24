@@ -35,18 +35,18 @@ class Timer;
 class IInterrupt;
 class JoyPad;
 class Bus : public SystemBus {
-    Serial      serial;     /* serial buffer object */
-    Ppu*        _ppu;       /* pointer to pixel object */
-    Timer*      _timer;     /* pointer to timer object */
-    IInterrupt* _interrupt; /* pointer to interrupt object */
-    JoyPad*     _joypad;    /* pointer to joypad object */
-    uint16_t    _dma_addr;
-    int         _dma_count;
-    uint8_t     _dma_bus;
-    uint8_t     _dma_data;
-
-    uint8_t _joyp_section;    /* tracks the select type of keys */
-    uint8_t _current_buttons; /* holds the keys state */
+    Serial      serial;           /* serial buffer object */
+    Ppu*        _ppu;             /* pointer to pixel object */
+    Timer*      _timer;           /* pointer to timer object */
+    IInterrupt* _interrupt;       /* pointer to interrupt object */
+    JoyPad*     _joypad;          /* pointer to joypad object */
+    Cartridge*  _cart;            /* pointer to the cartridge object */
+    uint16_t    _dma_addr;        /* holds start dma addr */
+    int         _dma_count;       /* used to count dma */
+    uint8_t     _dma_bus;         /* holds dma data */
+    uint8_t     _dma_data;        /* holds dma data */
+    uint8_t     _joyp_section;    /* tracks the select type of keys */
+    uint8_t     _current_buttons; /* holds the keys state */
 
     // std::unique_ptr<MBC> mbc;
 
@@ -75,8 +75,8 @@ class Bus : public SystemBus {
     explicit Bus(const std::string file, Timer* timer, IInterrupt* interrupt, JoyPad* joypad)
 
         : _timer(timer), _interrupt(interrupt), _joypad(joypad) {
-        load_rom(file);
 
+        load_rom(file);
         // check_rom_type();
     }
 

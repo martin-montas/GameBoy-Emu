@@ -22,15 +22,15 @@ All accesses must be wrapped around the size of the region - it's possible to se
 You can ignore the mode register and implement ROM0 as always using bank 0 and RAM as always using bank2, and it will only break tests.
 Technically MBC1M multicarts use mode 1 too but those have a slightly different mapping so need implementing separately anyway
 
-
 ---
 
 
 
 ### fix immediately
 ---
-- finish DMA
-- finish the joypad
+- for now: write MBC1
+- for now: write MBC0
+
 - **ALSO**: check this out:
 https://github.com/dtabacaru/SADGE/blob/main/Sadge.Core/LcdController.cpp
 
@@ -44,8 +44,8 @@ https://github.com/dtabacaru/SADGE/blob/main/Sadge.Core/LcdController.cpp
 - [X] Finish Interrupt
 - [X] Dmg Acid2 test rom.
 - [X] Finish PPU.
-- [ ] Implement DMA
-- [ ] Finish joypad.
+- [X] Implement DMA
+- [X] Finish joypad.
 - [ ] CPU-PPU-TIMER sync.
 - [ ] Finish audio
 

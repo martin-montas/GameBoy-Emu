@@ -18,13 +18,13 @@ class Cartridge {
     bool     _has_ram;  /* checks MBC has RAM */
 
   public:
-    Cartridge(uint8_t* data, std::size_t size) : _data(data), _size(size), _bank(0x4000) {
-        _mask = (uint32_t)size - 1;
-    }
+    // Cartridge(uint8_t* data, std::size_t size) : _data(data), _size(size), _bank(0x4000) {
+    //     _mask = (uint32_t)size - 1;
+    // }
 
     virtual ~Cartridge()                               = 0; /* contructor gets  freed here */
     virtual uint8_t read(uint16_t addr)                = 0; /* gets overritten on mbcX class */
-    virtual void    write(uint8_t data, uint16_t addr) = 0; /* gets overritten on mbcX class */
+    virtual void    write(uint16_t addr, uint8_t data) = 0; /* gets overritten on mbcX class */
 };
 
 #endif // !SRC_CARTRIDGE_HPP_

@@ -1,5 +1,5 @@
-#ifndef SRC_MBC0_HPP_
-#define SRC_MBC0_HPP_
+#ifndef SRC_MBC1_HPP_
+#define SRC_MBC1_HPP_
 
 #include <stdint.h>
 #include <vector>
@@ -7,12 +7,34 @@
 #include "cartridge.hpp"
 
 class MBC1 : public Cartridge {
-    std::vector<uint8_t> _rom;     /* rom data */
-    bool                 _has_ram; /* whether MBC has ram */
+    std::vector<uint8_t> _rom;          /* rom data */
+    uint8_t              _bank_low;     /* the 5 bits long register */
+    uint8_t              _bank_high;    /* the 2 bits long register */
+    bool                 _banking_mode; /* displays the 2 mode of banking: bool */
   public:
-    MBC1(std::vector<uint8_t>& rom) : _rom(rom), _has_ram(false) {}
+    bool _has_ram; /* whether MBC has ram */
+
+    inline MBC1(std::vector<uint8_t> rom)
+        : _rom(rom), _has_ram(false), _bank_low(0x01), _bank_high(0x00) {}
+
+    /*
+     * @brief: this read function returns data.
+     * based on the states of the MBC1 registers.
+     * @param[1]: address to be use for writing.
+     * @return: addr data to be read.
+     *
+     */
     uint8_t read(uint16_t addr) override;
-    void    write(uint8_t data, uint16_t addr) override;
+    /*
+     * @brief: this are mainly for registers writes
+     * because MBC1 doesn't have RAM therefore
+     * only write to registers.
+     *
+     * @param[1]: data to be written.
+     * @param[2]: address to be use for writing.
+     * @return: void.
+     */
+    void write(uint16_t addr, uint8_t data) override;
 };
 
 #endif // SRC_MBC0_HPP_

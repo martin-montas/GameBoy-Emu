@@ -4,8 +4,36 @@
 --- 
 Another GameBoy emulator written in C++.
 
+---
 
 
+## How to Use:
+---
+
+```
+
+gbemu <filename>.gb
+
+```
+
+
+## Keys
+---
+
+1. `Start`:             Spacebar key
+2. `A Button`:          X key
+2. `B Button`:          Z key
+3. `Direction Buttons`: Arrow Keys
+
+
+---
+
+
+
+
+
+
+---
 ### Milestones:
 - [X] CPU.
 - [X] Finish bus.
@@ -17,6 +45,9 @@ Another GameBoy emulator written in C++.
 - [X] Implement DMA
 - [X] Finish joypad.
 - [ ] Finish MBC1.
+- [ ] Finish MBC2.
+- [ ] Finish MBC3.
+- [ ] Finish MBC5.
 - [ ] CPU-PPU-TIMER sync.
 - [ ] Finish audio
 

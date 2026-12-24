@@ -1,3 +1,7 @@
+// Copyright 2022 Robot Locomotion Group @ CSAIL. All rights reserved.
+// All components of this software are licensed under the GNU License.
+// Programmer: Martin Montas, martinmontas1@gmail.com
+//
 #include "MBC1.hpp"
 #include <stdint.h>
 #include <iostream>
@@ -17,10 +21,10 @@ void MBC1::write(uint16_t addr, uint8_t data) {
         _bank_high = data;
 
     } else if ((addr >= 0x6000) && (addr <= 0x7FFF)) {
-
         /* Update  ram enable */
         _banking_mode = data;
-
+    } else if ((addr >= 0xA000) && (addr <= 0xBFFF)) {
+        /* ram writing */
     } else {
         std::cout << "This write is not allowed" << std::endl;
     }

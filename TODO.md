@@ -23,8 +23,14 @@ You can ignore the mode register and implement ROM0 as always using bank 0 and R
 Technically MBC1M multicarts use mode 1 too but those have a slightly different mapping so need implementing separately anyway
 
 ---
+```
+offset = address - 0xA000
 
+Then:
+physical index =
+(RAM_bank 0x2000)+ offset
 
+```
 
 ### fix immediately
 ---

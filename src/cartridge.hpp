@@ -23,25 +23,25 @@ class Cartridge {
     virtual uint8_t read(uint16_t addr)                = 0; /* gets overritten on mbcX class */
     virtual void    write(uint16_t addr, uint8_t data) = 0; /* gets overritten on mbcX class */
 
-    inline size_t ram_size() {
+    inline uint8_t ram_size() {
         switch (_rom[0x0149]) {
         case 0x00:
-            return 2048;
+            return (uint8_t)2048;
             break;
         case 0x01:
-            return 8192;
+            return (uint8_t)8192;
             break;
         case 0x02:
-            return 8192;
+            return (uint8_t)8192;
             break;
         case 0x03:
-            return 32768;
+            return (uint8_t)32768;
             break;
         case 0x04:
-            return 65536;
+            return (uint8_t)65536;
             break;
         case 0x05:
-            return 131072;
+            return (uint8_t)131072;
             break;
         default:
             break;

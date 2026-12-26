@@ -12,18 +12,19 @@
 
 class MBC1 : public Cartridge {
     std::vector<uint8_t> _rom;          /* rom data */
+    std::vector<uint8_t> _ram;          /* allocated memory for the mbc */
     uint8_t              _bank_low;     /* the 5 bits long register */
     uint8_t              _bank_high;    /* the 2 bits long register */
-    uint8_t              _ramg;         /* the ram register */
+    bool                 _ram_enabled;  /* the ram register */
     bool                 _banking_mode; /* displays the 2 mode of banking: bool */
-    std::vector<uint8_t> _ram;
-    // uint8_t              ram_size;
+                                        // uint8_t              ram_size;
 
   public:
     bool _has_ram; /* whether MBC has ram */
 
     inline MBC1(std::vector<uint8_t> rom)
-        : _rom(rom), _has_ram(false), _bank_low(0x01), _bank_high(0x00), _banking_mode(0) {
+        : _rom(rom), _has_ram(false), _bank_low(0x01), _bank_high(0x00), _banking_mode(0),
+          _ram_enabled(false) {
         _ram.resize(ram_size());
     }
 

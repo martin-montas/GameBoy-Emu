@@ -53,12 +53,13 @@ uint8_t MBC1::read(uint16_t addr) {
         } else {
             return _rom[addr];
         }
-    }
-    if (addr >= 0x4000 or addr <= 0x7FFF) {
+    } else if (addr >= 0x4000 or addr <= 0x7FFF) {
         uint8_t _rom_bank   = (_bank_high << 5) | _bank_low;
         uint8_t bank_offset = (addr - 0x4000);
         uint8_t index       = (_rom_bank * 0x4000) + bank_offset;
         return _rom[index];
+    } else if ((addr >= 0xA000) && (addr <= 0xBFFF)) {
+        //
     }
     return 0xFF;
 }

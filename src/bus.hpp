@@ -77,7 +77,7 @@ class Bus : public SystemBus {
         : _timer(timer), _interrupt(interrupt), _joypad(joypad) {
 
         load_rom(file);
-        // check_rom_type();
+        check_rom_type();
     }
 
     void dma_step();

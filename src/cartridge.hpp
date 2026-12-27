@@ -19,35 +19,9 @@ class Cartridge {
     size_t   _ram_size;
 
   public:
-    virtual ~Cartridge()                               = 0; /* contructor gets  freed here */
+    // virtual ~Cartridge()                               = 0; /* contructor gets  freed here */
     virtual uint8_t read(uint16_t addr)                = 0; /* gets overritten on mbcX class */
     virtual void    write(uint16_t addr, uint8_t data) = 0; /* gets overritten on mbcX class */
-
-    inline uint8_t ram_size() {
-        switch (_rom[0x0149]) {
-        case 0x00:
-            return (uint8_t)2048;
-            break;
-        case 0x01:
-            return (uint8_t)8192;
-            break;
-        case 0x02:
-            return (uint8_t)8192;
-            break;
-        case 0x03:
-            return (uint8_t)32768;
-            break;
-        case 0x04:
-            return (uint8_t)65536;
-            break;
-        case 0x05:
-            return (uint8_t)131072;
-            break;
-        default:
-            break;
-        }
-        return 0x00;
-    }
 };
 
 #endif // !SRC_CARTRIDGE_HPP_

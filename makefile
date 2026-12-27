@@ -1,8 +1,8 @@
 SRC_DIR := ./src
 
 CXX := g++
-CXXFLAGS := -g -std=c++20  
-LDFLAGS := -lSDL2
+CXXFLAGS := -g -std=c++20  -fsanitize=address -fno-omit-frame-pointer
+LDFLAGS := -lSDL2 -fsanitize=address
 
 COMMON_OBJS := main.o gameboy.o cpu.o instructions.o \
                extended-instructions.o bus.o \

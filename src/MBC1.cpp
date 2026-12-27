@@ -31,17 +31,18 @@ void MBC1::write(uint16_t addr, uint8_t data) {
         if (!_banking_mode) {
             /* If banking mode is 0 use bank 0 */
             uint16_t offset = (addr - 0xA000);
-            _ram[offset];
+            _ram[offset]    = data;
 
         } else {
             uint16_t offset = (_bank_high * 0x2000) + (addr - 0xA000);
-            _ram[offset];
+            _ram[offset]    = data;
         }
 
     } else {
         std::cout << "This write is not allowed" << std::endl;
     }
 }
+
 uint8_t MBC1::read(uint16_t addr) {
     if (addr >= 0x0000 or addr <= 0x3FFF) {
         if (_banking_mode) {
@@ -49,7 +50,6 @@ uint8_t MBC1::read(uint16_t addr) {
             uint8_t bank_offset = (addr - 0x4000);
             uint8_t index       = (_rom_bank * 0x4000) + bank_offset;
             return _rom[index];
-
         } else {
             return _rom[addr];
         }
@@ -59,7 +59,13 @@ uint8_t MBC1::read(uint16_t addr) {
         uint8_t index       = (_rom_bank * 0x4000) + bank_offset;
         return _rom[index];
     } else if ((addr >= 0xA000) && (addr <= 0xBFFF)) {
-        //
+        if (!_banking_mode) {
+            uint16_t offset = (addr - 0xA000);
+            return _ram[offset];
+        } else {
+            uint16_t offset = (_bank_high * 0x2000) + (addr - 0xA000);
+            return _ram[offset];
+        }
     }
     return 0xFF;
 }

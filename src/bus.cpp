@@ -28,6 +28,7 @@ void Bus::check_rom_type() {
         break;
     default:
         throw std::runtime_error("Unsupported cartridge");
+        break;
     }
 }
 

@@ -3,53 +3,51 @@
 // Author: Martin Montas, martinmontas1@gmail.com
 #include "sdl-utils.hpp"
 #include <SDL2/SDL.h>
-#include <iostream>
 
-void SDL::init()
-{
-	display_running = true;
-	if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-		printf("SDL Error: %s\n", SDL_GetError());
-		exit(1);
-	}
+void SDL::init() {
+    display_running = true;
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        printf("SDL Error: %s\n", SDL_GetError());
+        exit(1);
+    }
 
-	window = SDL_CreateWindow("Game Boy (DMG)", SDL_WINDOWPOS_CENTERED,
-				  SDL_WINDOWPOS_CENTERED, WIDTH * 2, HEIGHT * 2,
-				  SDL_WINDOW_SHOWN);
+    window = SDL_CreateWindow("Game Boy (DMG)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                              WIDTH * 2, HEIGHT * 2, SDL_WINDOW_SHOWN);
 
-	SDL_StopTextInput();
-	if (!window) {
-		printf("Window Error: %s\n", SDL_GetError());
-		exit(1);
-	}
+    SDL_StopTextInput();
+    if (!window) {
+        printf("Window Error: %s\n", SDL_GetError());
+        exit(1);
+    }
 
-	renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
 
-	if (!renderer) {
-		printf("Renderer Error: %s\n", SDL_GetError());
-		exit(1);
-	}
+    if (!renderer) {
+        printf("Renderer Error: %s\n", SDL_GetError());
+        exit(1);
+    }
 
-	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
-				    SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+    texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                WIDTH, HEIGHT);
+    if (!texture) {
+        printf("Texture Error: %s\n", SDL_GetError());
+        exit(1);
+    }
 }
 
-SDL::~SDL()
-{
-	SDL_DestroyRenderer(renderer);
-	SDL_DestroyTexture(texture);
-	SDL_DestroyWindow(window);
-	SDL_Quit();
+SDL::~SDL() {
+    SDL_DestroyTexture(texture);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 }
 
-void SDL::frame_step(uint32_t* frame_buff)
-{
-	SDL_EventState(SDL_KEYDOWN, SDL_ENABLE);
-	SDL_EventState(SDL_KEYUP, SDL_ENABLE);
+void SDL::frame_step(uint32_t* frame_buff) {
+    SDL_EventState(SDL_KEYDOWN, SDL_ENABLE);
+    SDL_EventState(SDL_KEYUP, SDL_ENABLE);
 
-	SDL_UpdateTexture(texture, nullptr, frame_buff,
-			  WIDTH * sizeof(uint32_t));
-	SDL_RenderClear(renderer);
-	SDL_RenderCopy(renderer, texture, nullptr, nullptr);
-	SDL_RenderPresent(renderer);
+    SDL_UpdateTexture(texture, nullptr, frame_buff, WIDTH * sizeof(uint32_t));
+    SDL_RenderClear(renderer);
+    SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+    SDL_RenderPresent(renderer);
 }
